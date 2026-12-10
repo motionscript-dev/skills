@@ -7,10 +7,14 @@ Read the JSON, not only the exit code: a `check` with warnings succeeds, and the
 | Command | Does |
 | --- | --- |
 | `doctor` | Checks Node, the GPU adapter, ffmpeg and ffprobe with their encoders, and on Linux PipeWire. Reports the project's mode and the editors registered on this machine. Each problem carries a `fix`. |
-| `init [dir] [--size 1920x1080] [--fps 30] [--name "Title"] [--code]` | Writes `video.json` (a one-track project with `formatVersion`), `public/` and `.gitignore`. `--code` also writes `package.json` pinned to this CLI's version and `src/project.ts`, and runs `npm install` (see Code mode). |
-| `nodes [type]` | Lists every node type the project can use, with its commands. With a type, lists that type's props (kind and default) and commands. |
-| `check [file]` | Validates the document against the node registry. Also reports missing `public/` files, undeclared fonts, italic text with no italic face, `path` data written in pixels, map nodes with no map data, and `to`/`set` commands. Each issue is `{ path, message, fix }`, where `path` points into the JSON. |
+| `init [dir] [--size 1920x1080\|short\|square] [--fps 30] [--name "Title"] [--style <id\|auto>] [--tag <t>] [--code]` | Writes `video.json` (a one-track project with `formatVersion`), `public/` and `.gitignore`. `--style` starts it in a style from the library: its theme colours and type presets, and its fonts fetched into `public/fonts/` (bundled faces stand in offline, listed under `fallbacks`). `auto` picks the least recently used style, among those tagged `--tag` if given. `--code` also writes `package.json` pinned to this CLI's version and `src/project.ts`, and runs `npm install` (see Project modes). |
+| `init --component "<Name>"` | Starts `components/<slug>/node.tsx` in the project: a key, one state, one named command and a render. Replies `{ component: { slug, key, file } }`. |
+| `nodes [type]` | Lists every node type the project can use, with its commands and its `origin` (`"components/<slug>"` for the project's own). With a type, lists that type's props (kind and default) and commands. |
+| `check [file] [--no-layout]` | Validates the document against the node registry, and compiles and lints `components/`. Also reports missing `public/` files, undeclared fonts, italic text with no italic face, `path` data written in pixels, a `moveTo` path in unit-box units, an alignment that isn't one of the nine, hex colours in a themed document, map nodes with no map data, and `to`/`set` commands. Then it checks where nodes land once each command settles: off the frame, too near the edge, text on text, text spilling out of its box (`references/review.md`). Each issue is `{ severity, path, message, fix }`, where `path` points into the JSON or names a component file. |
 | `still [file] --at <list> [--out out/stills] [--scale 0.5]` | Validates, then renders one PNG per moment and prints the paths. |
+| `still [file] --style a,b,c [--at mid]` | Renders the same frame under each style into `out/style-frames/<id>.png`, to pick a look (`references/styles.md`). |
+| `filmstrip [file] [--every 0.5] [--from 2s] [--to 6s] [--scale 0.2] [--cols 4] [--out out/filmstrip]` | Contact sheets of the timeline: a frame every `--every` seconds, each track's first and last frame and each command's settled frame, labelled with frame and time, six rows to a sheet. `--json` replies `{ sheets: [{ file, cells: [{ frame, time, track, reason, x, y, w, h }] }], fps, totalFrames }`. |
+| `styles [id] [--tag <t>]` | The style library: `{ styles: [{ id, name, description, tags, colors, fonts, entrance, lastUsed }] }`. With an id, the whole style: theme, fonts, motion, background and `avoid`. |
 | `render [file] [--out out/<name>.mp4] [--codec] [--quality high\|standard] [--scale]` | Validates, then renders the video. Needs ffmpeg. |
 | `fonts` | Lists the font faces a render can use (`{ faces }`): the bundled ones and those in `public/fonts/`, each with its family, weight and slant. |
 | `fonts add "<Family>"…` | Downloads a Google Fonts family, every weight and italic it has, into `public/fonts/` and replies `{ publicDir, added }`. Google Fonts families are open licensed, most under the SIL OFL. |
@@ -41,19 +45,23 @@ Pick the moments that matter: the first frame, each beat once its move has lande
 
 ## Project modes
 
-- **Document mode (the default):** a folder with `video.json` and `public/`. The CLI's own engine renders it with every built-in node and the chart, code, math and geography kits. Nothing is installed in the folder.
-- **Code mode:** the folder's `package.json` depends on `@motionscript/server`, and `src/project.ts` exports the project's own nodes. The CLI then loads the engine and that entry from the project's `node_modules` and warns when the versions differ from its own. Custom nodes are written with `@motionscript/sdk` (motionscript.dev/docs/custom-node). The app's `open` refuses custom node types, so a project meant for the app stays in document mode.
+- **Document mode (the default):** a folder with `video.json`, `public/` and, optionally, `components/`. The CLI's own engine renders it with every built-in node, the chart, code, math and geography kits, and the project's components, which it compiles on every command (cached in `.motionscript/cache/`). Nothing is installed in the folder.
+- **Code mode:** the folder's `package.json` depends on `@motionscript/server`, and `src/project.ts` exports the project's own nodes. The CLI then loads the engine and that entry from the project's `node_modules` and warns when the versions differ from its own. A code-mode project doesn't read `components/`: its node types are the ones `src/project.ts` exports. Use it only when the person wants a TypeScript package.
 
 ## Typical session
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" doctor --json
-node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" init hello --name "Hello" --json
+node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" init hello --name "Hello" --style auto --json
 cd hello
-node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" nodes text --json
+node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" init --component "Lighthouse" --json
+# draw components/lighthouse/node.tsx
+node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" nodes lighthouse --json
 # write video.json
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" check --json
-node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" still --at first,1.5s,last --json
+node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" filmstrip --json
+# REVIEW.md, fix the worst three, look again
+node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" still --at 2.5s --scale 1 --json
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" render --json        # when asked or approved
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" open --json          # when the route says so
 # later rounds, after the person edited in the app:

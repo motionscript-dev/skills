@@ -21,9 +21,9 @@ Never read or edit these files yourself, and never use the token inside them: go
 
 Use this whenever the app is installed, unless the person is already working on a project in the app and asks for a change to it (Route 2).
 
-1. **Build the project folder headlessly:** init, nodes, `video.json`, check, stills. Keep to built-in and kit nodes (document mode). The app refuses custom node types and lists them.
+1. **Build the project folder headlessly:** the work loop in SKILL.md, components included. Keep it in document mode: the app takes `components/`, but not a code-mode `src/`.
 2. **Hand it over** with `motionscript open --json`.
-   - **The first `open`** imports the document, with the files it names from `public/`, as a new project in the open workspace. It records that project in `.motionscript/editor.json` beside the document and replies `{ projectId, name, updated: false }`. Tell the person it is open in the app, under that name.
+   - **The first `open`** imports the document, with the files it names from `public/` and the components in `components/`, as a new project in the open workspace. Each component becomes one of the project's modules in the app; a later `open` updates those modules rather than adding copies. It records that project in `.motionscript/editor.json` beside the document and replies `{ projectId, name, updated: false }`. Tell the person it is open in the app, under that name.
    - **Every later `open`** from the same folder updates that project in place and replies `updated: true`: its scenes are replaced by the file's, under the same name. Run it after each round of changes the person should see in the app.
    - **`--into <projectId>`** updates another project (find it with `project_list`) and links the folder to it. **`--new`** imports a separate copy; use it only when the person asks for one.
    - **A linked project that was deleted** is reported, and `open` imports a new one and links that instead.
@@ -36,7 +36,7 @@ Not rendering is fine on this route: the person can export from the app. Render 
 
 Once a folder is linked, the folder and the app hold two copies of one project. Keep them in step:
 
-- **Did the person edit in the app?** Before changing the folder, run `motionscript pull --json`. It writes the project open in the app back to `video.json`, and the media it uses into `public/`, and keeps the file it replaced as `.motionscript/video.before-pull.json`. It refuses unless the open project is the linked one; `--project <id>` names another. Then edit, check, look at stills, and `open` to update the app.
+- **Did the person edit in the app?** Before changing the folder, run `motionscript pull --json`. It writes the project open in the app back to `video.json`, the media it uses into `public/` and its modules into `components/` under their original keys, and keeps the file it replaced as `.motionscript/video.before-pull.json`. It refuses unless the open project is the linked one; `--project <id>` names another. Then edit, check, look at stills, and `open` to update the app.
 - **`open` overwrites.** Updating replaces the app project's scenes with the file. Never `open` over edits in the app that you have not pulled. If unsure whether the person changed anything there, ask, or `pull` and compare.
 - **Small changes while the person watches** go through the scene tools (Route 2), straight into the open project. If the folder should stay current afterwards, `pull` at the end.
 - **One side per round.** Don't edit `video.json` and the live scene in the same round of changes.
@@ -92,7 +92,7 @@ Working with the scene tools:
 - `project_rename` renames one by id.
 - `project_delete` takes the id and the exact current name, and refuses the open project. Treat it as permanent and ask first (Cleaning up duplicates).
 
-The library tools author **modules**, which are custom node types in the person's library in the app. Use them only when the person asks for a new component in the app.
+The library tools author **modules**, which are custom node types in the person's library in the app. Use them when the person is working in the app (Route 2) and the piece needs a new object: the same rules as `references/components.md`. A project built here carries its components to the app with `open`, so don't recreate them with these tools.
 
 ## No app
 
