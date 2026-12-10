@@ -22,8 +22,26 @@ These rules apply to every video, short or deck you make with Motionscript, whoe
    - A beat runs five to eight seconds, and nothing is on screen for less than two.
 6. **Format first.** Know where it will be watched before laying anything out, and ask if nobody said.
    - Landscape is 1920×1080.
-   - A short for YouTube Shorts or TikTok is 1080×1920. The platform draws over the top 250 px, the bottom 380 px and the right 130 px, so the sentence and the picture stay inside the rest.
+   - A short for YouTube Shorts or TikTok is 1080×1920. The platform draws its title, caption and buttons over the edges, so the sentence and the picture stay inside a safe area (below). By default keep the top 250 px, the bottom 380 px and the right 180 px clear. Channels and platforms differ: use the person's own margins when they give them, and say which margins you used.
 7. **Cut before shrinking.** When it does not fit the length, leave a point out. Never make the type smaller, the beats shorter or the frame fuller to keep one in.
+
+## Safe area
+
+Make the safe area one node, so the margins are explicit and change in one place. Put a `rect` with no `fill` under the root, sized and placed to the safe area, and make every node that must stay readable its child. Backgrounds that should run to the edges stay outside it, under the root.
+
+For a frame `W`×`H` with margins `top`, `bottom`, `left` and `right`:
+
+- `width` = W − left − right, `height` = H − top − bottom
+- `x` = (left − right) ÷ 2, `y` = (bottom − top) ÷ 2 (y is up)
+
+The default short (1080×1920, top 250, bottom 380, right 180, left 0):
+
+```json
+{ "id": "safe", "type": "rect", "parentId": null, "layerOrder": 1,
+  "props": { "width": 900, "height": 1290, "x": -90, "y": 65 } }
+```
+
+Children of `safe` are placed from its centre, so `"y": 0` is the middle of the safe area, not of the frame. Give it `flow`, `gap` and `padding` for a stacked layout. To see the margins in stills, give it a `stroke` such as `{ "weight": 4, "fill": "red/70" }` while checking, and remove the stroke before `render` or `open`. When the person changes the margins, recompute the four props and nothing else moves.
 
 ## Plan before writing JSON
 

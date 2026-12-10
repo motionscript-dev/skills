@@ -9,11 +9,14 @@ Read the JSON, not only the exit code: a `check` with warnings succeeds, and the
 | `doctor` | Checks Node, the GPU adapter, ffmpeg and ffprobe with their encoders, and on Linux PipeWire. Reports the project's mode and the editors registered on this machine. Each problem carries a `fix`. |
 | `init [dir] [--size 1920x1080] [--fps 30] [--name "Title"] [--code]` | Writes `video.json` (a one-track project with `formatVersion`), `public/` and `.gitignore`. `--code` also writes `package.json` pinned to this CLI's version and `src/project.ts`, and runs `npm install` (see Code mode). |
 | `nodes [type]` | Lists every node type the project can use, with its commands. With a type, lists that type's props (kind and default) and commands. |
-| `check [file]` | Validates the document against the node registry. Also reports missing `public/` files, undeclared fonts, and `to`/`set` commands. Each issue is `{ path, message, fix }`, where `path` points into the JSON. |
+| `check [file]` | Validates the document against the node registry. Also reports missing `public/` files, undeclared fonts, italic text with no italic face, `path` data written in pixels, map nodes with no map data, and `to`/`set` commands. Each issue is `{ path, message, fix }`, where `path` points into the JSON. |
 | `still [file] --at <list> [--out out/stills] [--scale 0.5]` | Validates, then renders one PNG per moment and prints the paths. |
 | `render [file] [--out out/<name>.mp4] [--codec] [--quality high\|standard] [--scale]` | Validates, then renders the video. Needs ffmpeg. |
+| `fonts` | Lists the font faces a render can use (`{ faces }`): the bundled ones and those in `public/fonts/`, each with its family, weight and slant. |
+| `fonts add "<Family>"…` | Downloads a Google Fonts family, every weight and italic it has, into `public/fonts/` and replies `{ publicDir, added }`. Google Fonts families are open licensed, most under the SIL OFL. |
 | `editors` | Lists registered editors: whether each is running, and when it is, its `/status` (`name`, `version`, `ready`, `workspace`, `project`). |
-| `open [file]` | Hands the project to a running editor, which imports it as a new project and replies `{ projectId, name }`. If one is installed but not running, it launches it and waits up to 60 s. |
+| `open [file] [--into <projectId>] [--new]` | Hands the project to a running editor. The first time it imports a new project and records it in `.motionscript/editor.json`; later it updates that project in place. Replies `{ projectId, name, updated }`. `--into` updates the project it names, `--new` imports a copy. If an editor is installed but not running, it launches it and waits up to 60 s. |
+| `pull [file] [--project <projectId>]` | Writes the project open in the editor back to the document, with the media it uses in `public/`, and replies `{ projectId, name, files, missingFonts, backup }`. Refuses unless the open project is the linked one or `--project`. The file it replaced is kept in `.motionscript/<name>.before-pull.json`. |
 | `mcp --surface scene\|library` | A stdio MCP server that relays to the running editor's tools. The plugin starts it, so you never run it yourself. |
 
 `file` defaults to `video.json` in the project folder.
@@ -53,4 +56,17 @@ node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" check --json
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" still --at first,1.5s,last --json
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" render --json        # when asked or approved
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" open --json          # when the route says so
+# later rounds, after the person edited in the app:
+node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" pull --json          # app edits back into video.json
+# edit, check, still, then
+node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" open --json          # updates the same project
+```
+
+## A scratch project
+
+For your own visuals and experiments (SKILL.md, "Scratch projects"), init the folder by absolute path and name it with `--cwd` on every command:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" init "$HOME/.motionscript/scratch/hero" --size 1600x900 --fps 30 --name "Hero" --json
+node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" still --at 2s --scale 1 --cwd "$HOME/.motionscript/scratch/hero" --json
 ```

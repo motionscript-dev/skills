@@ -71,20 +71,26 @@ Nodes are flat rows, not a nested tree:
   - `{ "type": "image", "src": "photo.jpg", "fit": "fill" }`.
   - `{ "type": "video", "src": "clip.mp4", "fit": "fill", "playing": true }`.
   - A picture is a fill on a `rect`.
+  - `fit` on an image or video fill: `"fill"` (the default) covers the shape and crops the overflow; `"fit"` shows the whole picture inside the shape, letterboxed, with the layers below showing in the gaps; `"stretch"` distorts it to the shape; `"tile"` repeats it at the file's own pixel size.
 - **`stroke`:** `{ "weight": 3, "fill": "accent" }`. It may also take `dash`, `align`, `profile` and `brush`.
 - **`shadow`:** `{ "blur": 10, "color": "black/50" }`.
 - **`effects`:** a list such as `[{ "type": "blur", "radius": 6 }]`.
-- `opacity`, `rotation` (degrees), `scale`, and `blend` on any node.
+- `opacity`, `rotation` (degrees) and `scale` on any node.
+- **`blend`** on a 2D node: `"pass-through"` (the default) or `"normal"`, `"multiply"`, `"screen"`, `"overlay"`, `"darken"`, `"lighten"`, `"color-dodge"`, `"color-burn"`, `"hard-light"`, `"soft-light"`, `"difference"`, `"exclusion"`, `"hue"`, `"saturation"`, `"color"`, `"luminosity"`. Any mode but `"pass-through"` flattens the node and its children first, so its `opacity` fades them as one. A fill layer takes its own `blend` from the same list. 3D meshes have a different `blend` (3D below).
 - A shape with no `fill` and no `stroke` draws nothing, and so does text with no `fill`.
 
-**Assets.** A relative `src` is read from `public/`: `"photo.jpg"` is `public/photo.jpg`. `check` reports a missing file. Use only media the person supplied or has rights to. Never hotlink a URL.
+**Paths.** A `path` node's `data` is an SVG `d` string (or a list of path commands) in a **unit box**: −0.5 to 0.5 on each axis, centred on the node, with y pointing **down** as in SVG. `width` and `height` stretch that box to pixels, so give both, and resize a path by changing them, never its data. A triangle 120 px wide: `"data": "M 0 -0.5 L 0.5 0.5 L -0.5 0.5 Z", "width": 120, "height": 100`. A `d` copied from an SVG file is in that file's pixels: divide each coordinate by the shape's size and subtract 0.5. Pixel-sized data draws hundreds of times too large, and `check` warns about it. The node's own `x`/`y` are still y up.
+
+**Assets.** A relative `src` is read from `public/`: `"photo.jpg"` is `public/photo.jpg`. `check` reports a missing file. Use only media the person supplied or has rights to. Never hotlink a URL. In the app the same file is named by its library `src` (`references/studio.md`, "Assets in the app").
 
 ## Text and fonts
 
 `text` (one style), `richtext` (styled runs) and `number` (a counter driven by `countTo`) take `fontFamily`, `fontSize`, `fontWeight`, `fontStyle`, `letterSpacing`, `lineHeight`, `textAlign` and `fill`.
 
-- **The engine never uses system fonts.** The CLI ships **Inter** (400, 500, 700) and **JetBrains Mono** (400, 700). Text with no `fontFamily` is set in Inter.
-- **Any other family is a file in `public/fonts/`**, named `<Family>-<Weight>.ttf` (or `.otf`, `.woff2`). `Lora-Bold.ttf` declares `Lora` at 700, and `PlayfairDisplay-400.ttf` declares `PlayfairDisplay` at 400. Use only fonts the person supplied or that are licensed for it (Google Fonts are OFL).
+- **The engine never uses system fonts.** The CLI ships **Inter** (400, 500, 700) and **JetBrains Mono** (400, 700), upright only. Text with no `fontFamily` is set in Inter. `motionscript fonts --json` lists every face a render can use.
+- **Any other family is files in `public/fonts/`** (`.ttf`, `.otf` or `.woff2`). Each file declares the family, weight and slant written inside it, so `PlayfairDisplay-Bold.ttf` is "Playfair Display" at 700. `motionscript fonts add "<Family>" --json` downloads a Google Fonts family, every weight and italic it has.
+- **Italic is a style, not a family.** Write `"fontFamily": "Lora", "fontStyle": "italic"`, never `"Lora Italic"`. It is set in a true italic only when an italic face of that family is declared (`fonts add` brings them); the bundled fonts have none. `check` warns about italic text with no italic face.
+- Use only fonts the person supplied or that are licensed for it (Google Fonts are OFL).
 - **`code` nodes default to "Fira Mono", which is not bundled.** Set `"fontFamily": "JetBrains Mono"` on them.
 - `check --json` warns on every family the project does not declare, with its fix. Follow it rather than swapping in a family you assume exists.
 - A label written between dollar signs is typeset as maths.
@@ -158,6 +164,9 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
 **3D:**
 
 - `axes3d` is its own viewport: put it straight on the stage, never inside `canvas3d`. `surfacePlot3d`, `curvePlot3d`, `vectorArrow3d` and `plotPoint3d` go in it. Graph z is up.
+- **Inside `axes3d`, only a child's position is graph units.** Its own geometry stays in scene units on the scene's axes (scene x is graph y, scene y is graph z, scene z is graph x). A `line3d`'s `points`, a box's size and a mesh's vertices do not follow the ranges. To join graph points, use `vectorArrow3d` (`tail` and `head` are graph units) or a straight `curvePlot3d`: `"(x0 + (x1 - x0)t, y0 + (y1 - y0)t, z0 + (z1 - z0)t)"` over `"domain": [0, 1]`.
+- **`group3d`** holds 3D nodes so they move together: its `x`/`y`/`z`, `rotationX`/`rotationY`/`rotationZ` and `scaleX`/`scaleY`/`scaleZ` apply to everything inside, and `moveTo`, `rotateTo` (`"args": { "rotationY": 90 }`) and `scaleTo` on it animate the whole rig.
+- **Mesh surface props** (on `box3d`, `sphere3d` and the other mesh nodes): `fill`, `opacity`, `roughness`, `metalness`, `emission`. `"unlit": true` draws flat colour that ignores the lights, right for anything that reads as its own light or a flat graphic. `"toon": true` shades in bands, as cel animation. `"shading": "flat"` shows facets (`"smooth"` is the default). `"faces"` is `"front"` (the default), `"back"` (the inside of a closed shape) or `"both"`. `"blend"` is `"normal"`, `"additive"` (glows add up), `"subtractive"`, `"multiply"` or `"none"`. There is no `color` prop: a mesh's colour is `fill`.
 - Frame the scene with the viewport's `orbitTo`. 3D nodes use `moveTo` (x, y, z), `rotateTo` and `scaleTo`. A curve is drawn on with `progressTo`.
 - How a 3D scene looks is data on its viewport (`canvas3d`, `axes3d`): `lights`, `fog`, `environment`, `exposure`, `shadows` and `post`. These animate with `lightTo`, `fogTo`, `environmentTo`, `exposureTo` and `postTo`.
 - 3D shapes that touch never share a face, or both flicker in stripes. Inset a box flush with another, and lift anything laid on a surface by the camera distance ÷ 2000.
