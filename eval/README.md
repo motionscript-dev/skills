@@ -13,6 +13,17 @@ node eval/grade.mjs eval/runs/<time>                # blind judge → grades.jso
 node eval/report.mjs eval/runs/<time>               # → report.html
 ```
 
+### Comparing against an earlier batch
+
+A judge's scores are comparable only within one pass. To compare a new variant with a batch you already ran, merge the two and judge them together; the runs are not copied or rerun:
+
+```sh
+node eval/merge.mjs eval/runs/compare eval/runs/baseline eval/runs/<new>
+node eval/grade.mjs eval/runs/compare && node eval/report.mjs eval/runs/compare
+```
+
+Variant names must differ between the merged batches.
+
 ### `run.mjs` options
 | Option | Effect |
 |---|---|

@@ -138,3 +138,17 @@ describe("run.mjs", () => {
     assert.equal(peak, 2);
   });
 });
+
+describe("merge.mjs", () => {
+  test("points the merged batch at each batch's runs and refuses a repeated variant name", async () => {
+    const { mergeBatches } = await import("../eval/merge.mjs");
+    const a = { dir: "/r/a", batch: { variants: [{ name: "base" }], prompts: ["ev"], seeds: 2, runs: [{ variant: "base", prompt: "ev", seed: 1, dir: "base/ev-s1" }] } };
+    const b = { dir: "/r/b", batch: { variants: [{ name: "next" }], prompts: ["ev", "spoke"], seeds: 1, runs: [{ variant: "next", prompt: "ev", seed: 1, dir: "next/ev-s1" }] } };
+    const m = mergeBatches("/r/both", [a, b]);
+    assert.deepEqual(m.variants.map((v) => v.name), ["base", "next"]);
+    assert.deepEqual(m.prompts, ["ev", "spoke"]);
+    assert.equal(m.seeds, 2);
+    assert.deepEqual(m.runs.map((r) => r.dir), ["../a/base/ev-s1", "../b/next/ev-s1"]);
+    assert.throws(() => mergeBatches("/r/both", [a, a]), /more than one batch/);
+  });
+});
