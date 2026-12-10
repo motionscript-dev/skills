@@ -106,7 +106,7 @@ The fills name theme colours (`surface`, `ink`, `primary`), so the gauge follows
 
 ## Design rules
 
-`check` warns on the first four.
+`check` warns on the first three, and on a render that never draws.
 
 - **Import only from `@motionscript/sdk/v1`** and from files in the component's own folder.
 - **Named commands only.** Publish the changes the piece needs (`swingTo`, `fillUp`, `spin`, `switchOn`); never call one `to` or `set`, and never reuse a built-in shape command's name such as `fillTo`.
@@ -120,7 +120,7 @@ The fills name theme colours (`surface`, `ink`, `primary`), so the gauge follows
 
 ## Traps
 
-- **Draw with `ctx.draw(g)`.** Returning a `Graphics2D` from `render` draws nothing, and `check` can't tell.
+- **Draw with `ctx.draw(g)`,** or `Paint.draw(ctx, state, g)`. Returning a `Graphics2D` from `render` draws nothing; `check` warns that the render "never draws".
 - **One stroke per open line.** Several `line`s or open `path`s before one `.stroke(...)` draw nothing. Stroke each as you record it, as `ticks` does. Closed shapes batch fine.
 - **Angles:** `rotation` is in degrees, clockwise. Drawing is y up, with the origin at the node's centre.
 - **Painting order:** each `fill`, `stroke` or `shadow` paints the shapes recorded since the last paint. Record a part, paint it, then record the next.
