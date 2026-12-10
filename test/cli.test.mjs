@@ -74,6 +74,21 @@ describe("pluginVersion", () => {
     const own = JSON.parse(readFileSync(join(repo, ".claude-plugin", "plugin.json"), "utf8"));
     assert.equal(pluginVersion(bundle, work, () => own), own.version);
   });
+  test("this repository's pin is a published CLI release, and not behind the newest one", async (t) => {
+    const own = JSON.parse(readFileSync(join(repo, ".claude-plugin", "plugin.json"), "utf8"));
+    let tags;
+    try {
+      const response = await fetch("https://registry.npmjs.org/-/package/@motionscript/cli/dist-tags", { signal: AbortSignal.timeout(10_000) });
+      if (!response.ok) throw new Error(String(response.status));
+      tags = await response.json();
+    } catch (error) {
+      t.skip(`npm registry unreachable (${error.message})`);
+      return;
+    }
+    const published = await fetch(`https://registry.npmjs.org/@motionscript/cli/${own.version}`, { signal: AbortSignal.timeout(10_000) });
+    assert.equal(published.status, 200, `@motionscript/cli@${own.version} is not on npm`);
+    assert.equal(isBelowFloor(own.version, tags.latest), false, `plugin.json pins ${own.version}; the CLI's newest release is ${tags.latest}`);
+  });
 });
 
 describe("cliSpec", () => {
