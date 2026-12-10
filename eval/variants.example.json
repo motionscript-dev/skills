@@ -1,0 +1,14 @@
+[
+  {
+    "name": "shipped",
+    "plugin": "../../skills-shipped",
+    "env": {},
+    "note": "A worktree of the released commit (git worktree add ../skills-shipped <commit>). It runs the CLI its plugin.json pins."
+  },
+  {
+    "name": "next",
+    "plugin": "..",
+    "env": { "MOTIONSCRIPT_CLI_BIN": "C:/Users/workk/Projects/motionscript/motionscript/packages/cli/dist/bin.js" },
+    "note": "This checkout, against a local CLI build (MOTIONSCRIPT_CLI_BIN overrides the pinned release)."
+  }
+]

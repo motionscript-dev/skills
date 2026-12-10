@@ -1,0 +1,66 @@
+[
+  {
+    "id": "heatpump",
+    "kind": "video",
+    "breadth": "broad",
+    "animated": true,
+    "prompt": "Make a short video explaining how a heat pump heats a house.",
+    "deliver": "Render the finished video into ./out."
+  },
+  {
+    "id": "stillwater",
+    "kind": "video",
+    "breadth": "broad",
+    "animated": true,
+    "prompt": "Make a 15-second promo video for a meditation app called Stillwater.",
+    "deliver": "Render the finished video into ./out."
+  },
+  {
+    "id": "ev",
+    "kind": "video",
+    "breadth": "specific",
+    "animated": true,
+    "prompt": "Make a 12-second 1920x1080 animation of global EV sales: 2019 2.1M, 2020 3.1M, 2021 6.6M, 2022 10.5M, 2023 14.0M, 2024 17.3M. End on the line \"One in five new cars\".",
+    "deliver": "Render the finished video into ./out."
+  },
+  {
+    "id": "spoke",
+    "kind": "deck",
+    "breadth": "broad",
+    "animated": true,
+    "prompt": "Make a 5-slide pitch deck for Spoke, a bike-repair subscription that sends a mechanic to your door.",
+    "deliver": "Write one full-size PNG per slide (each slide's settled moment) and render the deck as a video, all into ./out."
+  },
+  {
+    "id": "lighthouse",
+    "kind": "still",
+    "breadth": "specific",
+    "animated": false,
+    "prompt": "Make a poster-style illustration of a lighthouse on a cliff at night in a storm.",
+    "deliver": "Write the finished illustration as a full-size PNG into ./out."
+  },
+  {
+    "id": "thermostat",
+    "kind": "video",
+    "breadth": "specific",
+    "animated": true,
+    "prompt": "Make a 10-second 3D product reveal of a minimalist smart thermostat.",
+    "deliver": "Render the finished video into ./out."
+  },
+  {
+    "id": "short",
+    "kind": "video",
+    "breadth": "broad",
+    "animated": true,
+    "prompt": "Make a YouTube Short about why the sky is blue.",
+    "deliver": "Render the finished video into ./out."
+  },
+  {
+    "id": "narrated",
+    "kind": "video",
+    "breadth": "specific",
+    "animated": true,
+    "prompt": "Make a 30-second explainer to go under this narration: \"Every second, the sun turns four million tonnes of matter into energy. That light takes eight minutes to reach us. Plants catch a tiny fraction of it, and that fraction feeds almost everything alive.\"",
+    "deliver": "Render the finished video into ./out. No audio is needed; time the beats to the narration at about 2.5 words a second."
+  }
+]

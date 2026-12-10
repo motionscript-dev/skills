@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+
+import { judgePrompt } from "../eval/grade.mjs";
+import {
+  componentKeys,
+  deltaE,
+  dHash,
+  documentStats,
+  dominantColour,
+  extractJson,
+  hamming,
+  parseArgs,
+  pool,
+  sheetFrames,
+  shuffled,
+} from "../eval/lib.mjs";
+import { lookDiversity } from "../eval/report.mjs";
+import { claudeArgs, resultOf } from "../eval/run.mjs";
+
+const doc = {
+  fps: 30,
+  tracks: [
+    { startAt: 0, duration: 2, clip: { nodes: [{ type: "canvas2d" }, { type: "rect" }, { type: "car" }], commands: [{}, {}] } },
+    { startAt: 2, duration: 1.5, clip: { nodes: [{ type: "text" }, { type: "path" }], commands: [{}] } },
+  ],
+};
+
+describe("parseArgs", () => {
+  test("reads flags, values, inline values and repeats", () => {
+    const a = parseArgs(["run", "--seeds", "2", "--dry", "--prompts=ev,spoke", "--x", "1", "--x", "2"]);
+    assert.deepEqual(a._, ["run"]);
+    assert.equal(a.seeds, "2");
+    assert.equal(a.dry, true);
+    assert.equal(a.prompts, "ev,spoke");
+    assert.deepEqual(a.x, ["1", "2"]);
+  });
+});
+
+describe("documentStats", () => {
+  test("counts nodes, primitives, commands and length", () => {
+    const s = documentStats(doc);
+    assert.equal(s.tracks, 2);
+    assert.equal(s.nodes, 5);
+    assert.equal(s.primitives, 2);
+    assert.equal(s.commands, 3);
+    assert.equal(s.duration, 3.5);
+    assert.equal(s.types.car, 1);
+  });
+});
+
+describe("sheetFrames", () => {
+  test("samples every step and keeps both sides of each cut", () => {
+    const frames = sheetFrames(doc, 1);
+    assert.deepEqual(frames, [0, 30, 59, 60, 90, 104]);
+  });
+  test("never goes past the last frame", () => {
+    assert.ok(sheetFrames(doc, 0.5).every((f) => f <= 104));
+  });
+});
+
+describe("componentKeys", () => {
+  test("finds every declared key", () => {
+    const src = "export const Car = component2d({ key: 'car', state: {} });\nconst W = component3d({\n  key: \"wheel-3d\" })";
+    assert.deepEqual(componentKeys(src), ["car", "wheel-3d"]);
+  });
+});
+
+describe("image fingerprints", () => {
+  test("dHash of a left-to-right ramp is all zeros, and hamming counts differing bits", () => {
+    const ramp = Array.from({ length: 72 }, (_, i) => (i % 9) * 10);
+    assert.equal(dHash(ramp), "0000000000000000");
+    assert.equal(hamming("0000000000000000", "000000000000000f"), 4);
+  });
+  test("deltaE is zero for one colour and large for black against white", () => {
+    assert.equal(Math.round(deltaE([10, 20, 30], [10, 20, 30])), 0);
+    assert.ok(deltaE([0, 0, 0], [255, 255, 255]) > 99);
+  });
+  test("dominantColour picks the most common bucket", () => {
+    const px = [[250, 240, 224], [252, 242, 226], [20, 20, 20]];
+    assert.deepEqual(dominantColour(px), [255, 255, 224]);
+  });
+  test("lookDiversity counts near-identical looks", () => {
+    const cream = { dominant: [240, 232, 220] };
+    const cream2 = { dominant: [236, 228, 214] };
+    const navy = { dominant: [16, 24, 48] };
+    const d = lookDiversity([cream, cream2, navy, null]);
+    assert.equal(d.pairs, 3);
+    assert.equal(d.closePairs, 1);
+  });
+});
+
+describe("blind judging", () => {
+  test("shuffles reproducibly", () => {
+    assert.deepEqual(shuffled([1, 2, 3, 4, 5], 7), shuffled([1, 2, 3, 4, 5], 7));
+    assert.deepEqual([...shuffled([1, 2, 3, 4, 5], 7)].sort(), [1, 2, 3, 4, 5]);
+  });
+  test("the judge prompt names every label and its sheets, and asks for every criterion", () => {
+    const text = judgePrompt({ request: "Make X", kind: "video", rubric: "RUBRIC", runs: [{ label: "R1", sheets: ["/a/1.png"] }, { label: "R2", sheets: ["/b/1.png"] }] });
+    for (const part of ["Make X", "RUBRIC", "R1:", "/a/1.png", "R2:", "/b/1.png", '"overall":0', '"fix"']) assert.ok(text.includes(part), part);
+  });
+  test("extractJson reads an object out of prose", () => {
+    assert.deepEqual(extractJson('Sure.\n{"runs":{"R1":{"overall":7}}}\nDone'), { runs: { R1: { overall: 7 } } });
+    assert.equal(extractJson("no json"), null);
+  });
+});
+
+describe("run.mjs", () => {
+  test("a session loads only the variant plugin, no user settings and no MCP servers", () => {
+    const args = claudeArgs({ plugin: "/p", model: "m" });
+    for (const flag of ["-p", "--plugin-dir", "--setting-sources", "--strict-mcp-config", "--no-session-persistence"]) assert.ok(args.includes(flag), flag);
+    assert.equal(args[args.indexOf("--plugin-dir") + 1], "/p");
+    assert.equal(args[args.indexOf("--setting-sources") + 1], "project");
+    assert.ok(args.indexOf("--allowedTools") < args.indexOf("--append-system-prompt"), "the tool list is closed by the next flag");
+  });
+  test("resultOf reads the last result event", () => {
+    const t = [
+      '{"type":"system"}',
+      '{"type":"result","is_error":false,"duration_ms":61000,"num_turns":9,"total_cost_usd":1.5,"usage":{"input_tokens":10,"output_tokens":20,"cache_read_input_tokens":30,"cache_creation_input_tokens":40},"result":"ok"}',
+    ].join("\n");
+    const r = resultOf(t);
+    assert.equal(r.ok, true);
+    assert.equal(r.seconds, 61);
+    assert.deepEqual(r.tokens, { input: 10, output: 20, cacheRead: 30, cacheWrite: 40 });
+    assert.equal(resultOf('{"type":"assistant"}').ok, false);
+  });
+  test("pool keeps order and limits concurrency", async () => {
+    let live = 0;
+    let peak = 0;
+    const out = await pool([3, 1, 2, 5, 4], 2, async (n) => {
+      live++;
+      peak = Math.max(peak, live);
+      await new Promise((r) => setTimeout(r, n * 3));
+      live--;
+      return n * 10;
+    });
+    assert.deepEqual(out, [30, 10, 20, 50, 40]);
+    assert.equal(peak, 2);
+  });
+});
