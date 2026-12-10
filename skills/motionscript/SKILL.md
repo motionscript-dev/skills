@@ -41,13 +41,14 @@ The app's live scene tools edit the project open in its window. Use them only wh
 
 ## Work loop
 
-1. **Start.** For a new video, run `motionscript init <dir> --name "<Title>" --json`. Add `--size 1080x1920` for a short, and `--fps 30` unless asked otherwise. This writes `video.json`, `public/` and `.gitignore`. For an existing project, read `video.json` first, and read its `src/` too if it has one (Safety). If the folder has `.motionscript/editor.json`, it is linked to a project in the app: read "Editing a live project" in `references/studio.md` before changing it.
-2. **Vocabulary.** `motionscript nodes --json` lists the node types and their commands. Before you use a type, run `motionscript nodes <type> --json` for its fields, defaults and commands. Never guess a prop or command name.
-3. **Write `video.json`.** The format and a full example are in `references/document.md`. Media and fonts go in `public/`. `motionscript fonts add "<Family>" --json` downloads a Google Fonts family, italics included.
-4. **Check.** Run `motionscript check --json` and apply each issue's `fix`. Repeat until it reports nothing.
-5. **Look.** Run `motionscript still --at 0,1.5s,6s,last --json` on the moments that matter, such as each beat after it lands. Then read the PNGs it prints. A bare whole number means a frame index, so write times with an `s`. Fix what looks wrong, then check again.
-6. **Render.** Run `motionscript render --json` only when the person asked for the file or approved the stills. It writes `out/<name>.mp4`. Say where the file is.
-7. **Hand over** with `motionscript open --json` when the route says so, and again after each later round of changes.
+1. **Brief.** For a new piece, write `BRIEF.md` first: the idea, the look, the hero objects and the shots (`references/brief.md`). With the person here, show them 2–3 looks as stills and let them pick.
+2. **Start.** For a new video, run `motionscript init <dir> --name "<Title>" --json`. Add `--size 1080x1920` for a short, and `--fps 30` unless asked otherwise. This writes `video.json`, `public/` and `.gitignore`. For an existing project, read `video.json` first, and read its `src/` too if it has one (Safety). If the folder has `.motionscript/editor.json`, it is linked to a project in the app: read "Editing a live project" in `references/studio.md` before changing it.
+3. **Vocabulary.** `motionscript nodes --json` lists the node types and their commands. Before you use a type, run `motionscript nodes <type> --json` for its fields, defaults and commands. Never guess a prop or command name.
+4. **Write `video.json`.** The format and a full example are in `references/document.md`. Media and fonts go in `public/`. `motionscript fonts add "<Family>" --json` downloads a Google Fonts family, italics included.
+5. **Check.** Run `motionscript check --json` and apply each issue's `fix`. Repeat until it reports nothing.
+6. **Look.** Run `motionscript still --at 0,1.5s,6s,last --json` on the moments that matter: each beat after it lands, the middle of each move, and both sides of each cut. Then read the PNGs it prints. A bare whole number means a frame index, so write times with an `s`. Fix what looks wrong, then check again.
+7. **Render.** Run `motionscript render --json` only when the person asked for the file or approved the stills. It writes `out/<name>.mp4`. Say where the file is.
+8. **Hand over** with `motionscript open --json` when the route says so, and again after each later round of changes.
 
 Commands and flags: `references/commands.md`.
 
@@ -56,7 +57,7 @@ Commands and flags: `references/commands.md`.
 - **Props are the starting state.** A command changes a node from its `at` on and states only what it changes. Everything else carries forward.
 - **Animate with the command that names the change.** That means `moveTo`, `fadeTo`, `scaleTo`, `rotateTo`, `layoutTo`, `progressTo`, `fillTo`, `strokeTo`, `effectTo`, `countTo`, `append`, or a kit node's own command (`morphTo`, `rangeTo`, `writeTo`…). Never use `to` or `set`: they are the person's escape hatch in the app, and `check` warns on them. If no named command writes a value, say so rather than reach for one.
 - **One thing at a time.** Each frame shows one idea and one picture, with at most one short sentence of text (about eight words) set large. Add no captions, labels or footers beside it. Narration explains, the frame shows.
-- **Slow, with holds.** An entrance takes about a second, and the next move waits for it to land. Each beat runs 5–8 s and holds still for a third of its length. Nothing is on screen for less than 2 s.
+- **Snappy and connected, then hold to read.** Entrances take 0.3–0.5 s with a little overshoot, and the parts of one picture overlap, each starting 0.06–0.12 s after the last. Once the sentence lands, hold it long enough to read (1 s plus 0.25 s a word, at least 1.5 s) while one small thing stays alive. Carry an object, a camera move or a shape across every cut, never a flat colour wipe (`references/motion.md`).
 - **A track is a picture, not a beat.** While the same chart, plot or layout stays on screen, the next beat is a later command on the same clip, not a new track that rebuilds it.
 - **Format first.** Ask where it will be watched if nobody said. A YouTube Shorts or TikTok short is 1080×1920 with a safe area: by default the top 250 px, the bottom 380 px and the right 180 px stay clear. Use the person's own margins when they give them, and build the frame around a safe-area rect so the margins live in one place (`references/craft.md`, "Safe area").
 - **Cut before shrinking.** If it does not fit, leave a point out. Never make the type smaller or the frame fuller.
@@ -78,7 +79,9 @@ The full craft rules and timing arithmetic are in `references/craft.md`.
 | --- | --- |
 | `video.json`: tracks, nodes, commands, easing, variables, theme, assets, fonts, paths, 3D, the kits' parts | `references/document.md` |
 | Every CLI command, its flags and its JSON | `references/commands.md` |
+| Writing `BRIEF.md`: the idea, the look, the hero objects, the shots, and the defaults to avoid | `references/brief.md` |
 | Timing, layout, text, safe area and format rules for a video, a short or a deck | `references/craft.md` |
+| Entrance and move timings, eases, overlap, reading holds and cuts that carry across | `references/motion.md` |
 | Handing off to the app, keeping it in step, assets there, and its live scene and library tools | `references/studio.md` |
 | Stills and clips inside your own artifacts, designs and slides | `references/visuals.md` |
 | doctor fixes, GPU and ffmpeg, npx, fonts, failed checks | `references/troubleshooting.md` |

@@ -11,7 +11,7 @@
   "name": "Hello",
   "fps": 30,                   // init sets it; 60 when absent
   "viewport": { "width": 1920, "height": 1080 },
-  "theme": { "colors": { "bg": "#0d0f15", "ink": "#f4f6ff", "accent": "#e8617c" } },
+  "theme": { "colors": { "bg": "#12352b", "ink": "#f3efe2", "accent": "#f2b134" } },
   "tracks": [ /* Track, back to front */ ]
 }
 ```
@@ -129,7 +129,7 @@ Nodes are flat rows, not a nested tree:
 - **`easing`** is `{ "kind": "linear" | "in" | "out" | "inOut", "args"?: family }`.
   - The families are `sine`, `quad` (the default), `cubic`, `quart`, `quint`, `expo`, `circ`, `back`, `elastic` and `bounce`.
   - `{ "kind": "custom", "args": [{ "x": 0, "y": 0 }, …, { "x": 1, "y": 1 }] }` is a curve.
-  - Without `easing` a command is linear. `out` cubic suits an entrance, `inOut` a move.
+  - Without `easing` a command is linear. `out` `back` or `out` `cubic` suits an entrance, `inOut` a move (`references/motion.md`).
 - **`loop`** is `{ "count": 2, "direction": "alternate" }`. `count` is the number of repeats after the first pass, and `null` repeats to the clip's end. It is a field of the command, not an arg.
 
 ## Variables and expressions
@@ -189,7 +189,7 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
 
 **Code:** the `code` node shows highlighted source. Read its fields and commands with `nodes code --json`.
 
-## A complete example: a six-second title card
+## A complete example: a three-second title card
 
 ```json
 {
@@ -198,15 +198,15 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
   "name": "Hello",
   "fps": 30,
   "viewport": { "width": 1920, "height": 1080 },
-  "theme": { "colors": { "bg": "#0d0f15", "ink": "#f4f6ff", "accent": "#e8617c" } },
+  "theme": { "colors": { "bg": "#12352b", "ink": "#f3efe2", "accent": "#f2b134" } },
   "tracks": [
     {
       "id": "title-card",
       "startAt": 0,
-      "duration": 6,
+      "duration": 3,
       "clip": {
         "kind": "composition",
-        "duration": 6,
+        "duration": 3,
         "nodes": [
           { "id": "", "type": "canvas2d", "parentId": null, "layerOrder": 0, "props": { "fill": "bg" } },
           { "id": "title", "type": "text", "parentId": null, "layerOrder": 1,
@@ -216,12 +216,14 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
             "props": { "width": 0, "height": 8, "y": -140, "fill": "accent" } }
         ],
         "commands": [
-          { "id": "title-fade", "type": "fadeTo", "targetId": "title", "at": 0.3, "duration": 1,
+          { "id": "title-fade", "type": "fadeTo", "targetId": "title", "at": 0.15, "duration": 0.35,
             "easing": { "kind": "out", "args": "cubic" }, "args": { "opacity": 1 } },
-          { "id": "title-rise", "type": "moveTo", "targetId": "title", "at": 0.3, "duration": 1,
-            "easing": { "kind": "out", "args": "cubic" }, "args": { "y": 0 } },
-          { "id": "rule-draw", "type": "layoutTo", "targetId": "rule", "at": 1.4, "duration": 0.8,
-            "easing": { "kind": "inOut", "args": "cubic" }, "args": { "width": 360 } }
+          { "id": "title-rise", "type": "moveTo", "targetId": "title", "at": 0.15, "duration": 0.45,
+            "easing": { "kind": "out", "args": "back" }, "args": { "y": 0 } },
+          { "id": "rule-draw", "type": "layoutTo", "targetId": "rule", "at": 0.3, "duration": 0.5,
+            "easing": { "kind": "out", "args": "quart" }, "args": { "width": 360 } },
+          { "id": "title-drift", "type": "scaleTo", "targetId": "title", "at": 0.6, "duration": 2.4,
+            "easing": { "kind": "inOut", "args": "sine" }, "args": { "scale": 1.03 } }
         ]
       }
     }
@@ -229,4 +231,4 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
 }
 ```
 
-The title rises 40 px as it fades in, which counts as one entrance. The rule draws only after the title lands, and the frame then holds for 3.8 s. If `check` reports `Inter` as undeclared, apply its fix.
+The title rises 40 px with a slight overshoot as it fades in, which counts as one entrance. The rule starts drawing while the title is still landing, so the two read as one gesture. From 0.8 s the frame holds to be read while the title drifts 3 % larger, so it never goes dead (`references/motion.md`). If `check` reports `Inter` as undeclared, apply its fix.
