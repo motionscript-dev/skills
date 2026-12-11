@@ -3,7 +3,8 @@
 //
 //   node eval/run.mjs --variants eval/variants.json [--prompts ev,heatpump] [--seeds 2]
 //                     [--concurrency 3] [--out eval/runs/<name>] [--model <id>] [--timeout 45]
-import { mkdirSync, writeFileSync } from "node:fs";
+//   node eval/run.mjs --variants … --out eval/runs/<name> --rerun spoke-s1,lighthouse-s2   (redo runs in a batch)
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { collect } from "./collect.mjs";
 import { EVAL_DIR, isMain, parseArgs, pool, readJson, run } from "./lib.mjs";
@@ -117,6 +118,13 @@ if (isMain(import.meta.url)) {
       for (const variant of variants) if (!only || only.includes(variant.name)) jobs.push({ variant, prompt, seed });
     }
   }
+  const rerun = args.rerun ? String(args.rerun).split(",") : null;
+  const previous = rerun && existsSync(join(out, "batch.json")) ? readJson(join(out, "batch.json")) : null;
+  if (rerun) {
+    if (!previous) throw new Error(`--rerun needs an existing batch in ${out}`);
+    jobs.splice(0, jobs.length, ...jobs.filter((j) => rerun.includes(`${j.prompt.id}-s${j.seed}`)));
+    for (const j of jobs) rmSync(join(out, j.variant.name, `${j.prompt.id}-s${j.seed}`), { recursive: true, force: true });
+  }
   mkdirSync(out, { recursive: true });
   const tools = args.tools ? String(args.tools).split(",") : DEFAULT_TOOLS;
   const batch = {
@@ -127,11 +135,17 @@ if (isMain(import.meta.url)) {
     model: args.model ?? null,
     runs: [],
   };
-  writeFileSync(join(out, "batch.json"), JSON.stringify(batch, null, 2));
+  if (!previous) writeFileSync(join(out, "batch.json"), JSON.stringify(batch, null, 2));
   process.stderr.write(`${jobs.length} runs into ${out}\n`);
-  batch.runs = await pool(jobs, Number(args.concurrency ?? 3), (job) =>
+  const done = await pool(jobs, Number(args.concurrency ?? 3), (job) =>
     runOne({ ...job, out, model: args.model, tools, timeoutMinutes: Number(args.timeout ?? 45), claude: args.claude ?? "claude" }),
   );
+  if (previous) {
+    const redone = new Set(done.map((r) => r.dir));
+    batch.runs = [...previous.runs.filter((r) => !redone.has(r.dir)), ...done];
+    batch.prompts = previous.prompts;
+    batch.seeds = previous.seeds;
+  } else batch.runs = done;
   writeFileSync(join(out, "batch.json"), JSON.stringify(batch, null, 2));
   process.stderr.write(`next: node eval/grade.mjs ${out} && node eval/report.mjs ${out}\n`);
 }
