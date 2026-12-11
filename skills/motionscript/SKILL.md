@@ -57,7 +57,7 @@ The app's live scene tools edit the project open in its window. Use them only wh
 4. **Vocabulary.** `motionscript nodes --json` lists the node types, your components included, and their commands. Before you use a type, run `motionscript nodes <type> --json` for its fields, defaults and commands. Never guess a prop or command name.
 5. **Write `video.json`.** The format and a full example are in `references/document.md`. Name theme colours and text variants, not hex values and font sizes. Media and fonts go in `public/`. `motionscript fonts add "<Family>" --json` downloads a Google Fonts family, italics included.
 6. **Check.** Run `motionscript check --json` and apply each issue's `fix`, layout warnings included. Repeat until it reports nothing you haven't decided to keep.
-7. **Review the motion.** Run `motionscript filmstrip --json` and read every sheet. Write `REVIEW.md` with frame numbers, fix the worst three problems, and look again, at most three rounds (`references/review.md`). Use `still --at <time> --scale 1` for fine detail.
+7. **Review the motion.** Run `motionscript check --motion --json && motionscript filmstrip --json` and read every sheet. Write `REVIEW.md` with frame numbers, fix the worst three problems, and look again, at most three rounds (`references/review.md`). Use `still --at <time> --scale 1` for fine detail.
 8. **Render.** Run `motionscript render --json` only when the person asked for the file or approved the frames. It writes `out/<name>.mp4`. Say where the file is.
 9. **Hand over** with `motionscript open --json` when the route says so, and again after each later round of changes.
 

@@ -5,7 +5,7 @@ A single still shows a layout; it can't show a pop, a dead stretch, a move that'
 ## 1. Check, including layout
 
 ```bash
-motionscript check --json
+motionscript check --motion --json
 ```
 
 Besides document errors, `check` looks at where every node lands once each command settles and warns, at a node's path and a time (`At 1.50s (frame 45), …`), when:
@@ -17,8 +17,9 @@ Besides document errors, `check` looks at where every node lands once each comma
 | "on top of" | text overlaps text | separate them, or let one leave before the other arrives |
 | "lies across the edge of" | text half overlaps a large shape | put the text fully on or fully off the shape |
 | "spills out" | text's ink is bigger than its box | shorten the line, widen the box, or use a smaller variant |
+| "nothing moves" | for more than 2.5 s nothing on screen visibly changes | give the hold one small live move (a 2–4 % drift or scale, a pulse), start the next beat sooner, or cut the beat shorter |
 
-Fix every layout warning unless the overlap is the design. If it is, say so in `REVIEW.md`. `--no-layout` skips this check, for a quick pass while building.
+Fix every layout warning unless the overlap is the design. If it is, say so in `REVIEW.md`. `--no-layout` skips this check, for a quick pass while building. `--motion` renders the clip small to find holds that a slow drift hides; it adds a few seconds, so use it once per review round, not on every check.
 
 ## 2. Filmstrip
 
