@@ -5,6 +5,13 @@ description: Make motion graphics and videos with Motionscript, then render them
 
 **Running the CLI:** every `motionscript <command>` here means `node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" <command>`, run from the project folder. Outside Claude Code, `${CLAUDE_SKILL_DIR}` is the folder this file is in. Never run `npx motionscript`, `npx @motionscript/cli` or a `motionscript` binary from the project: the launcher picks the CLI release and keeps the project's npm settings out of it (`references/troubleshooting.md`). Always pass `--json`. Stdout is then one JSON value, and progress goes to stderr.
 
+**Work in few, full steps.** Every tool call re-reads the whole conversation, so the number of calls drives the cost more than their size.
+- Chain the commands of one step in one call: `check --json && filmstrip --json`, or `nodes text --json && nodes barChart --json`.
+- Ask `nodes` only for the types you will use, once each.
+- Read a reference section by section (`document.md` has a heading per topic), and never read one twice.
+- Read each image once. Prefer one filmstrip sheet to several stills.
+- Write `video.json` whole, or with a small generator script for repetitive parts, not node by node.
+
 # Motionscript
 
 Motionscript is an open-source motion design engine. A video is data: `video.json`, a project document whose tracks hold clips. Each clip is a tree of nodes, where a node's props are its starting state, plus commands placed at times that animate them. A frame is a pure function of its time, so every render is identical. The CLI downloads the engine on first use. It checks the document, draws stills and renders the video on the GPU, with no browser and no `npm install` in the project. It includes the chart, code, math and geography kits.
