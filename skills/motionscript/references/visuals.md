@@ -33,4 +33,4 @@ A still settles a visual question faster than reasoning about it: does the label
 ## Afterwards
 
 - **Delete the scratch folder** once the page is published or the question is answered.
-- **The person wants the visual as a real video?** Make a project folder for it (`init` a new folder, then copy `video.json` and the `public/` files over). That folder is the one you `open` in the app, never the scratch one.
+- **The person wants the visual as a real video?** With the app running and `ready`, build it there live (`references/studio.md`). Otherwise make a project folder for it (`init` a new folder, then copy `video.json` and the `public/` files over). That folder is the one you `open` in the app, never the scratch one.

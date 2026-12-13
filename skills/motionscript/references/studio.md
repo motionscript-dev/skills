@@ -17,28 +17,90 @@ The app registers itself in a per-user file, `~/.motionscript/editors/<id>.json`
 
 Never read or edit these files yourself, and never use the token inside them: go through the CLI.
 
-## Route 1: build here, then open in the app (the default)
+## Live in the app (the default)
 
-Use this whenever the app is installed, unless the person is already working on a project in the app and asks for a change to it (Route 2).
+Use this whenever the app is running and `ready`, for anything that should end up in the app. Use the folder route instead when there is no app, when the person wants an mp4 rendered here, or when they ask for the files. Your own visuals stay in a scratch project (SKILL.md).
+
+The plugin starts two MCP servers, `motionscript-studio-scene` and `motionscript-studio-library`. They relay to whichever copy of the app is running and list no tools when none is.
+
+- **Tool names:** from this plugin, the tools are `mcp__plugin_motionscript_motionscript-studio-scene__<tool>` and `mcp__plugin_motionscript_motionscript-studio-library__<tool>`. Connected by hand from the app's Settings → Agents, they are `mcp__motionscript-studio-scene__<tool>` and `mcp__motionscript-studio-library__<tool>`.
+- **When the app starts or quits mid-session,** the servers announce the change and the tools appear or go. If they don't, the person can reconnect the servers from `/mcp` or start a new session.
+
+### The design
+
+- **Start with `project_get`.** It names the open design, its scenes in the order the person sees them, and what they have selected. `shown: false` means the design is loaded in the background and the person sees none of it.
+- **An existing design:** find it with `project_list` (filter by `name` or `kind`), then `project_open` with its id. A design that is not on screen loads in the background and the person's screen does not change, so work on it without asking to switch. Pass `show: true` only when the person wants to watch it.
+- **A new design:** `project_create({ kind, name, size?, fps? })`, where `kind` is `video`, `presentation` (a deck) or `still` (a drawing). Give a short its portrait size, and 30 fps unless asked otherwise. Then `project_get` names its scenes.
+- **Edit only the design the request is about.** Never change an open design that has nothing to do with it.
+
+### One scene at a time
+
+1. **Check it out:** `scene_checkout({ sceneId, as: "Claude Code" })`. Every write to a scene is refused until you hold it, and the person sees your mark on it. A scene someone else holds is refused with who holds it: work in another scene or ask. A scene from `scene_create` is yours already; it lands after `afterSceneId`, or at the end, and does not open on the person's screen.
+2. **Build it** with `node_create` and `command_add`, always passing its `sceneId`. The rules of SKILL.md hold: props are the starting state, animate with named commands, one thing at a time.
+3. **Read its `filmstrip`:** contact sheets of the scene's motion, with the frames either side of its cuts. Judge whether the entrances read, the parts overlap, the hold stays alive and the cut carries something across. Fix what it shows and read it again. `every: 0.1` with `from`/`to` looks closely at one move.
+4. **Set its card** with `scene_thumbnail({ sceneId, at })` at the moment its picture is complete: after the entrances, before anything leaves. Check that moment with `screenshot` first. If you skip it, `scene_checkin` picks a moment for you, so pick it yourself.
+5. **Check it in** with `scene_checkin({ sceneId })`, then go on to the next scene. Hold only the scene you are working on: an agent outside the app loses its scenes after a few idle minutes.
+
+### Decks and drawings
+
+- **A deck** (`presentation`) is the same loop with a slide per scene. A slide builds on click, so each step lands on a picture that can wait for the speaker. What the speaker says goes in `scene_create`'s `notes`, never on the slide. The craft rules still hold: one idea and one sentence a slide.
+- **A drawing** (`still`) is one canvas, with no scenes and no commands. Check it out with `scene_checkout` and no `sceneId`, place its nodes, look with `screenshot`, then `scene_checkin`. There is no filmstrip or card to set.
+
+### The person's edits
+
+The person can edit while you work. Their change is the one that stands.
+
+- **When a result carries `personEdits`,** the person changed a scene you hold. Each entry names a node (empty for the scene itself) and what changed. Keep their change, and re-read what it touched (`scene_get` with its `name`) before you edit it again.
+- **If it conflicts with what you were doing,** ask one short question and stop.
+- **`rewind` refuses** to reverse the person's edits unless `force: true`. Pass `force` only when the person asks.
+
+### Working with the scene tools
+
+- **Pass `sceneId` on every call.** Without it a tool works on `openSceneId`, the scene on the person's screen, and an edit to the wrong scene succeeds invisibly. "This scene" in the person's words means `openSceneId`.
+- **Find nodes, then read narrowly.**
+  - `node_find` searches a scene by `id`, `name` (a node's name or key), `type`, or prop values: `where: [{ "path": "fill.src", "contains": "logo" }]` (also `equals` and `exists`). A path through a list matches when any item does, so `fill.src` finds an image on any fill layer. It returns the matches with the values it compared.
+  - `scene_get` takes filters: `name`, `type`, `states` (only the commands that state a value) and `values`. A read narrowed to 8 nodes or fewer includes their values; ask for `values: true` to get them for up to 60. An unfiltered read of a busy scene is thousands of tokens.
+  - Any tool that takes a node accepts its name or key where it takes an id, and refuses a name that matches more than one node.
+- **`node_types` lists types and their commands.** The same rules apply as in `video.json`: props are the starting state, animate with named commands, and never use `to`/`set`.
+- **Prefer `node_set` for "change X to Y".** It writes the command that states the field, or the node's own props when none does. `command_set` is for one specific command.
+- **Writes report what they applied.** Use `screenshot` only for questions that are really visual, never to confirm a value you just set.
+- **`screenshot`** keeps the project's aspect: the long edge is 960 px by default, so a 1080×1920 short comes back 540×960. `scale` (0.05 to 1) is a share of the project's own size instead: 0.25 for a quick look, 1 to read small text. `time` is seconds into the scene. The reply states the size and any render issue, such as an image the project does not hold. When it cannot draw, the error says why (nothing open, the renderer did not start, still loading): pass it on rather than retrying blindly.
+- **Undo groups edits automatically.** Call `checkpoint` only to label a large change before you start it.
+- **Keep replies short.** The person is watching the editor.
+
+### Projects in the workspace
+
+- `project_list` lists the workspace's projects, filtered by `name` or `kind`: each with `projectId`, `name`, `kind`, `size`, `updatedAt`, and `open: true` on the one open now.
+- `project_open`, `project_create`: The design, above.
+- `project_rename` renames one by id.
+- `project_delete` takes the id and the exact current name, and refuses the open project. Treat it as permanent and ask first (Cleaning up duplicates).
+
+The library tools author **modules**, which are custom node types in the person's library in the app. Use them only when the person asks for a new component in the app.
+
+## The folder route: build here, then open
+
+Use this when the app is not running or not installed, when the person wants an mp4 rendered here, or when they ask for the files.
 
 1. **Build the project folder headlessly:** init, nodes, `video.json`, check, stills. Keep to built-in and kit nodes (document mode). The app refuses custom node types and lists them.
 2. **Hand it over** with `motionscript open --json`.
    - **The first `open`** imports the document, with the files it names from `public/`, as a new project in the open workspace. It records that project in `.motionscript/editor.json` beside the document and replies `{ projectId, name, updated: false }`. Tell the person it is open in the app, under that name.
    - **Every later `open`** from the same folder updates that project in place and replies `updated: true`: its scenes are replaced by the file's, under the same name. Run it after each round of changes the person should see in the app.
    - **`--into <projectId>`** updates another project (find it with `project_list`) and links the folder to it. **`--new`** imports a separate copy; use it only when the person asks for one.
-   - **A linked project that was deleted** is reported, and `open` imports a new one and links that instead.
    - If the app is installed but not running, `open` launches it and waits for it to start. If it is not `ready`, ask the person to sign in or open a workspace, then run `open` again.
-3. **Pass on a refusal in the app's own words.** Examples: a plan limit such as the Free plan's one video, or a node type it does not know. Don't work around it.
+3. **`open` never imports a copy on its own.** It refuses, imports nothing, and says why in `error.code`:
+   - **`NOT_LINKED`:** the folder is linked to no project, and the app already has one or more named like it. `error.candidates` lists each with its `id`, `name`, `kind` and `updatedAt`. Ask the person which one this is, then run `motionscript open --into <id> --json`, or `motionscript open --new --json` if they want a separate copy.
+   - **`LINK_GONE`:** the linked project (`error.projectId`) is not in the open workspace: it was deleted, or another workspace is open. Tell the person, and ask whether to open that workspace, update another project (`--into`) or import a new one (`--new`).
+4. **Pass on any other refusal in the app's own words.** Examples: a plan limit such as the Free plan's one video, or a node type it does not know. Don't work around it.
 
 Not rendering is fine on this route: the person can export from the app. Render here only if they ask for the file.
 
-## Editing a live project
+## Keeping a folder and the app in step
 
 Once a folder is linked, the folder and the app hold two copies of one project. Keep them in step:
 
 - **Did the person edit in the app?** Before changing the folder, run `motionscript pull --json`. It writes the project open in the app back to `video.json`, and the media it uses into `public/`, and keeps the file it replaced as `.motionscript/video.before-pull.json`. It refuses unless the open project is the linked one; `--project <id>` names another. Then edit, check, look at stills, and `open` to update the app.
 - **`open` overwrites.** Updating replaces the app project's scenes with the file. Never `open` over edits in the app that you have not pulled. If unsure whether the person changed anything there, ask, or `pull` and compare.
-- **Small changes while the person watches** go through the scene tools (Route 2), straight into the open project. If the folder should stay current afterwards, `pull` at the end.
+- **Small changes while the person watches** go through the scene tools, straight into the project in the app. If the folder should stay current afterwards, `pull` at the end.
 - **One side per round.** Don't edit `video.json` and the live scene in the same round of changes.
 - **Ids survive the round trip.** An imported node is named after its JSON `id`, the scene tools find a node by that name, and `pull` writes the names back as ids.
 - **Fonts on `pull`:** `missingFonts` lists families the project uses that neither the app sent nor `public/fonts/` already holds. Add each with `motionscript fonts add "<Family>" --json`, or ask the person for the files.
@@ -58,41 +120,9 @@ Older CLI releases imported a new copy on every `open`, so a workspace may hold 
 - **In the folder,** a `src` is a path in `public/`: `"photo.jpg"`, `"clips/intro.mp4"`.
 - **`open` uploads** each file the document names to the project's library, and the `src` becomes the asset's library `src`: its folder path and name, as `asset_list` reports it (`"photo.jpg"`, `"Brand/logo.png"`). `pull` turns them back into files in `public/`.
 - **With the scene tools, write the `src` a tool gave you** (`asset_list`, `asset_upload` or `asset_attach`) into an image or video fill. Never an asset id, a URL or a local path.
-- **`asset_upload`** takes an absolute path to an image, video or audio file on this machine and adds it to the open project. **`asset_attach`** adds an asset already in the workspace library. Both reply with `assetId`, `name`, `kind` and `src`.
+- **`asset_upload`** takes an absolute path to an image, video or audio file on this machine and adds it to the design. **`asset_attach`** adds an asset already in the workspace library. Both reply with `assetId`, `name`, `kind` and `src`.
 - **Fonts** the document uses are uploaded on `open` from `public/fonts/` when the workspace does not have them yet.
 - **A media `src` the project does not hold,** or a file that fails to load, draws nothing and is named in `screenshot`'s issues. The rest of the scene still draws.
-
-## Route 2: live edits in the project open in the app
-
-The plugin starts two MCP servers, `motionscript-studio-scene` and `motionscript-studio-library`. They relay to whichever copy of the app is running and list no tools when none is.
-
-- **Tool names:** from this plugin, the tools are `mcp__plugin_motionscript_motionscript-studio-scene__<tool>` and `mcp__plugin_motionscript_motionscript-studio-library__<tool>`. Connected by hand from the app's Settings → Agents, they are `mcp__motionscript-studio-scene__<tool>` and `mcp__motionscript-studio-library__<tool>`.
-- **When the app starts or quits mid-session,** the servers announce the change and the tools appear or go. If they don't, the person can reconnect the servers from `/mcp` or start a new session.
-
-Use the scene tools only when the person is working in the app and the request is about the project open there: "in the app", "this scene", "the open project", or a selection they made. Never edit an open project that has nothing to do with the request. When unsure, work in the folder (Route 1) instead.
-
-Working with the scene tools:
-
-- **Start with `project_get`.** It names the scenes and reports what the person has selected, which is usually what they mean.
-- **Work on `openSceneId` unless told otherwise.** An edit to another scene succeeds, invisibly, and that is the easiest mistake to make.
-- **Find nodes, then read narrowly.**
-  - `node_find` searches a scene by `id`, `name` (a node's name or key), `type`, or prop values: `where: [{ "path": "fill.src", "contains": "logo" }]` (also `equals` and `exists`). A path through a list matches when any item does, so `fill.src` finds an image on any fill layer. It returns the matches with the values it compared.
-  - `scene_get` takes filters: `name`, `type`, `states` (only the commands that state a value) and `values`. A read narrowed to 8 nodes or fewer includes their values; ask for `values: true` to get them for up to 60. An unfiltered read of a busy scene is thousands of tokens.
-  - Any tool that takes a node accepts its name or key where it takes an id, and refuses a name that matches more than one node.
-- **`node_types` lists types and their commands.** The same rules apply as in `video.json`: props are the starting state, animate with named commands, and never use `to`/`set`.
-- **Prefer `node_set` for "change X to Y".** It writes the command that states the field, or the node's own props when none does. `command_set` is for one specific command.
-- **Writes report what they applied.** Use `screenshot` only for questions that are really visual, never to confirm a value you just set.
-- **`screenshot`** keeps the project's aspect: the long edge is 960 px by default, so a 1080×1920 short comes back 540×960. `scale` (0.05 to 1) is a share of the project's own size instead: 0.25 for a quick look, 1 to read small text. `time` is seconds into the scene. The reply states the size and any render issue, such as an image the project does not hold. When it cannot draw, the error says why (nothing open, the renderer did not start, still loading): pass it on rather than retrying blindly.
-- **Undo groups edits automatically.** Call `checkpoint` only to label a large change before you start it.
-- **Keep replies short.** The person is watching the editor.
-
-### Projects in the workspace
-
-- `project_list` lists the workspace's projects, filtered by `name` or `kind`: each with `projectId`, `name`, `kind`, `size`, `updatedAt`, and `open: true` on the one open now.
-- `project_rename` renames one by id.
-- `project_delete` takes the id and the exact current name, and refuses the open project. Treat it as permanent and ask first (Cleaning up duplicates).
-
-The library tools author **modules**, which are custom node types in the person's library in the app. Use them only when the person asks for a new component in the app.
 
 ## No app
 

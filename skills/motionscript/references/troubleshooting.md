@@ -64,10 +64,11 @@ Start with `motionscript doctor --json`. Each problem it reports carries a `fix`
 - **A plan limit or a refused node type:** pass on the app's message. Don't work around it.
 - **The workspace holds several copies of one project:** older releases imported a new copy on every `open`. Follow "Cleaning up duplicates" in `references/studio.md`.
 - **`open` warns that the editor imported a copy instead of updating:** the app is older than this CLI. Ask the person to update the app; until then each `open` is a new project.
-- **`open` says the linked project is gone:** it was deleted in the app. `open` imported a new one and links that now.
+- **`open` refuses with `NOT_LINKED` or `LINK_GONE`:** it imported nothing. Follow "`open` refusals" in `references/commands.md`.
 - **`pull` says the editor cannot export:** the app is older than this CLI. Ask the person to update it.
 - **`pull` refuses because another project is open:** ask the person to open the linked project in the app, or pass `--project <id>` for the one they mean.
 - **A scene tool or `screenshot` fails:** its error names the cause (nothing open, the renderer did not start, still loading, a node name that matches more than one node). Pass it on, or fix the input, rather than retrying the same call.
+- **A scene write is refused until you hold the scene:** `scene_checkout` it first. If someone else holds it, the error names them: work in another scene or ask.
 - **No `…motionscript-studio-scene__…` tools:**
   - The relays list no tools while the app is closed.
   - Once it runs, the tools appear after the next refresh, or after reconnecting the servers in `/mcp`.
