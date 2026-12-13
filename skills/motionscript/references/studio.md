@@ -29,8 +29,8 @@ The plugin starts two MCP servers, `motionscript-studio-scene` and `motionscript
 ### The design
 
 - **Start with `project_get`.** It names the open design, its scenes in the order the person sees them, and what they have selected. `shown: false` means the design is loaded in the background and the person sees none of it.
-- **An existing design:** find it with `project_list` (filter by `name` or `kind`), then `project_open` with its id. A design that is not on screen loads in the background and the person's screen does not change, so work on it without asking to switch. Pass `show: true` only when the person wants to watch it.
-- **A new design:** `project_create({ kind, name, size?, fps? })`, where `kind` is `video`, `presentation` (a deck) or `still` (a drawing). Give a short its portrait size, and 30 fps unless asked otherwise. Then `project_get` names its scenes.
+- **An existing design:** find it with `project_list` (filter by `name` or `kind`), then `project_open` with its id. A design that is not on screen loads in a hidden window and the person's screen does not change, so work on it without asking to switch. Pass `show: true` only when the person wants to watch it.
+- **A new design,** only when nothing in `project_list` matches: `project_create({ kind, name, size?, show? })`, where `kind` is `video`, `presentation` (a deck) or `still` (a drawing). `size` is width x height in px: `"1080x1920"` for a short. Without `show: true` the person's screen does not change. A new video has no scenes: add the first with `scene_create`.
 - **Edit only the design the request is about.** Never change an open design that has nothing to do with it.
 
 ### One scene at a time
@@ -38,21 +38,21 @@ The plugin starts two MCP servers, `motionscript-studio-scene` and `motionscript
 1. **Check it out:** `scene_checkout({ sceneId, as: "Claude Code" })`. Every write to a scene is refused until you hold it, and the person sees your mark on it. A scene someone else holds is refused with who holds it: work in another scene or ask. A scene from `scene_create` is yours already; it lands after `afterSceneId`, or at the end, and does not open on the person's screen.
 2. **Build it** with `node_create` and `command_add`, always passing its `sceneId`. The rules of SKILL.md hold: props are the starting state, animate with named commands, one thing at a time.
 3. **Read its `filmstrip`:** contact sheets of the scene's motion, with the frames either side of its cuts. Judge whether the entrances read, the parts overlap, the hold stays alive and the cut carries something across. Fix what it shows and read it again. `every: 0.1` with `from`/`to` looks closely at one move.
-4. **Set its card** with `scene_thumbnail({ sceneId, at })` at the moment its picture is complete: after the entrances, before anything leaves. Check that moment with `screenshot` first. If you skip it, `scene_checkin` picks a moment for you, so pick it yourself.
-5. **Check it in** with `scene_checkin({ sceneId })`, then go on to the next scene. Hold only the scene you are working on: an agent outside the app loses its scenes after a few idle minutes.
+4. **Check it in** with `scene_checkin({ sceneId })`, then go on to the next scene. Hold only the scene you are working on: an agent outside the app loses its scenes after a few idle minutes.
+   - **The card:** for a scene you changed, check-in sets its card in the Scenes panel to the moment its picture is complete, and reports it in `cards` and `cardsNote`. Call `scene_thumbnail({ sceneId, at })` only to choose a different moment, checked with `screenshot` first: after the entrances, before anything leaves.
 
 ### Decks and drawings
 
-- **A deck** (`presentation`) is the same loop with a slide per scene. A slide builds on click, so each step lands on a picture that can wait for the speaker. What the speaker says goes in `scene_create`'s `notes`, never on the slide. The craft rules still hold: one idea and one sentence a slide.
+- **A deck** (`presentation`) is the same loop with a slide per scene. A slide builds on click, so each step lands on a picture that can wait for the speaker. What the speaker says goes in `scene_create`'s `notes`, never on the slide. A slide's card is the slide fully built. The craft rules still hold: one idea and one sentence a slide.
 - **A drawing** (`still`) is one canvas, with no scenes and no commands. Check it out with `scene_checkout` and no `sceneId`, place its nodes, look with `screenshot`, then `scene_checkin`. There is no filmstrip or card to set.
 
 ### The person's edits
 
 The person can edit while you work. Their change is the one that stands.
 
-- **When a result carries `personEdits`,** the person changed a scene you hold. Each entry names a node (empty for the scene itself) and what changed. Keep their change, and re-read what it touched (`scene_get` with its `name`) before you edit it again.
+- **When a result carries `personEdits`,** errors included, the person changed a scene you hold. Each entry is `{ scene, layer?, changed }`: the scene, the layer if the change was to one, and what changed; `personEditsNote` says it in words. Keep their change, and re-read what it touched (`scene_get` with the layer's `name`) before you edit it again.
 - **If it conflicts with what you were doing,** ask one short question and stop.
-- **`rewind` refuses** to reverse the person's edits unless `force: true`. Pass `force` only when the person asks.
+- **`rewind` refuses** when the person edited since the checkpoint, unless `force: true`, which reverses their edits too. Pass `force` only when the person asks.
 
 ### Working with the scene tools
 

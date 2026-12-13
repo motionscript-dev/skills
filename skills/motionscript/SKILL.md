@@ -17,7 +17,7 @@ Run `motionscript doctor --json` once, before anything else. It reports Node, th
 
 | doctor shows | Route |
 | --- | --- |
-| The app running and `ready` | **Live in the app**, the default for anything that should end up there (the live loop below). Find an existing design with `project_list` and `project_open`, or make one with `project_create`. No folder and no `open`. |
+| The app running and `ready` | **Live in the app**, the default for anything that should end up there (the live loop below). Find an existing design with `project_list` and `project_open`, or, when none matches, make one with `project_create`. No folder and no `open`. |
 | The app running, not `ready` | Ask the person to sign in or open a workspace in the app, then work live. |
 | The app installed, not running | The folder route: build headlessly. When done, offer `motionscript open`, which launches the app. |
 | No editor | The folder route, headless. End with one line saying the video can be edited further in the Motionscript app (motionscript.dev). |
@@ -43,9 +43,9 @@ With this plugin, the scene tools are named `mcp__plugin_motionscript_motionscri
 ## Live loop: in the app
 
 1. **Brief.** As in the folder loop below, but in your reply when there is no folder (`references/brief.md`). While the design is empty, `project_get` lists the built-in `looks`.
-2. **Design.** `project_get` says what is open. Find an existing design with `project_list`, then `project_open`; a design that is not on screen loads in the background, so work on it without asking to switch. Make a new one with `project_create({ kind, name, size?, fps? })`.
+2. **Design.** `project_get` says what is open. Find an existing design with `project_list`, then `project_open`; a design that is not on screen loads in a hidden window and the person's screen does not change, so work on it without asking to switch. Only when nothing matches, make one with `project_create({ kind, name, size? })`. A new video has no scenes: start with `scene_create`.
 3. **Vocabulary.** `node_types` lists the types and their commands. Never guess a prop or command name.
-4. **One scene at a time:** `scene_checkout` (a scene from `scene_create` is yours already), build it, read its `filmstrip` and fix what it shows, `scene_thumbnail` at the moment its picture is complete, `scene_checkin`. Then the next scene.
+4. **One scene at a time:** `scene_checkout` (a scene from `scene_create` is yours already), build it, read its `filmstrip` and fix what it shows, then `scene_checkin`, which sets the scene's card to the moment its picture is complete. Then the next scene.
 5. **No render.** The person exports from the app. Render only on the folder route, when asked.
 
 Decks, drawings, checkouts and the person's edits: `references/studio.md`, "Live in the app".
@@ -82,7 +82,7 @@ The full craft rules and timing arithmetic are in `references/craft.md`.
 - **Code mode is opt-in.** `init --code` runs `npm install` in the project. Use it only when the person wants custom nodes written in code and agrees to the install. The app's `open` imports built-in and kit nodes only.
 - **System packages are the person's.** Never run `sudo` or a package manager on your own. Pass on doctor's fix and ask first.
 - **`open` writes to the person's app.** The first `open` imports a project, and plan limits apply. Later ones replace that project's scenes with the file. `pull` before opening over edits the person made in the app, and use `--new` only when they ask for a copy.
-- **The person's edits win.** When a scene tool's result carries `personEdits`, the person changed a scene you hold: keep their change and re-read what it touched before editing it. If it conflicts with what you were doing, ask one short question and stop. Pass `rewind` `force: true` only when the person asks.
+- **The person's edits win.** When a scene tool's result, an error included, carries `personEdits`, the person changed a scene you hold: keep their change and re-read what it touched before editing it. If it conflicts with what you were doing, ask one short question and stop. Pass `rewind` `force: true` only when the person asks.
 - **Deleting a project in the app is the person's call.** Ask, naming the project, before `project_delete`.
 
 ## What to read
