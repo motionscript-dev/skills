@@ -15,7 +15,7 @@ Good motion design is quick and continuous. Things arrive fast with a little ove
 | Drawing a line or a path (`progressTo`, `writeTo`) | 0.6–1.2 s | `inOut` `cubic` |
 | A number counting up (`countTo`) | as long as the bar or line it belongs to | the same ease as that move |
 
-Easing families are `sine`, `quad`, `cubic`, `quart`, `quint`, `expo`, `circ`, `back`, `elastic` and `bounce`, each `in`, `out` or `inOut`. `back` gives the overshoot; keep `elastic` and `bounce` for something that really is springy or dropped.
+Easing families are `sine`, `quad`, `cubic`, `quart`, `quint`, `expo`, `circ`, `back`, `elastic` and `bounce`, each `in`, `out` or `inOut`. `back` gives the overshoot, about 10 %; `{ "type": "back", "overshoot": 1.3 }` softens it to about 6 %, and a larger number pushes it further. Keep `elastic` and `bounce` for something that really is springy or dropped.
 
 ## Overlap: one gesture, many parts
 

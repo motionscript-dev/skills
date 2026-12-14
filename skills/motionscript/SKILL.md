@@ -5,6 +5,13 @@ description: Make motion graphics and videos with Motionscript, then render them
 
 **Running the CLI:** every `motionscript <command>` here means `node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" <command>`, run from the project folder. Outside Claude Code, `${CLAUDE_SKILL_DIR}` is the folder this file is in. Never run `npx motionscript`, `npx @motionscript/cli` or a `motionscript` binary from the project: the launcher picks the CLI release and keeps the project's npm settings out of it (`references/troubleshooting.md`). Always pass `--json`. Stdout is then one JSON value, and progress goes to stderr.
 
+**Work in few, full steps.** Every tool call re-reads the whole conversation, so the number of calls drives the cost more than their size.
+- Chain the commands of one step in one call: `check --json && filmstrip --json`, or `nodes text --json && nodes barChart --json`.
+- Ask `nodes` only for the types you will use, once each.
+- Read a reference section by section (`document.md` has a heading per topic), and never read one twice.
+- Read each image once. Prefer one filmstrip sheet to several stills.
+- Write `video.json` whole, or with a small generator script for repetitive parts, not node by node.
+
 # Motionscript
 
 Motionscript is an open-source motion design engine. A video is data: `video.json`, a project document whose tracks hold clips. Each clip is a tree of nodes, where a node's props are its starting state, plus commands placed at times that animate them. A frame is a pure function of its time, so every render is identical. The CLI downloads the engine on first use. It checks the document, draws stills and renders the video on the GPU, with no browser and no `npm install` in the project. It includes the chart, code, math and geography kits.
@@ -41,19 +48,24 @@ The app's live scene tools edit the project open in its window. Use them only wh
 
 ## Work loop
 
-1. **Brief.** For a new piece, write `BRIEF.md` first: the idea, the look, the hero objects and the shots (`references/brief.md`). With the person here, show them 2–3 looks as stills and let them pick.
-2. **Start.** For a new video, run `motionscript init <dir> --name "<Title>" --json`. Add `--size 1080x1920` for a short, and `--fps 30` unless asked otherwise. This writes `video.json`, `public/` and `.gitignore`. For an existing project, read `video.json` first, and read its `src/` too if it has one (Safety). If the folder has `.motionscript/editor.json`, it is linked to a project in the app: read "Editing a live project" in `references/studio.md` before changing it.
-3. **Vocabulary.** `motionscript nodes --json` lists the node types and their commands. Before you use a type, run `motionscript nodes <type> --json` for its fields, defaults and commands. Never guess a prop or command name.
-4. **Write `video.json`.** The format and a full example are in `references/document.md`. Media and fonts go in `public/`. `motionscript fonts add "<Family>" --json` downloads a Google Fonts family, italics included.
-5. **Check.** Run `motionscript check --json` and apply each issue's `fix`. Repeat until it reports nothing.
-6. **Look.** Run `motionscript still --at 0,1.5s,6s,last --json` on the moments that matter: each beat after it lands, the middle of each move, and both sides of each cut. Then read the PNGs it prints. A bare whole number means a frame index, so write times with an `s`. Fix what looks wrong, then check again.
-7. **Render.** Run `motionscript render --json` only when the person asked for the file or approved the stills. It writes `out/<name>.mp4`. Say where the file is.
-8. **Hand over** with `motionscript open --json` when the route says so, and again after each later round of changes.
+1. **Brief.** For a new piece, write `BRIEF.md` first: the idea, the look, the hero objects and the shots (`references/brief.md`).
+2. **Start in a style.** Run `motionscript init <dir> --name "<Title>" --style <id|auto> --json`. Add `--size 1080x1920` for a short, and `--fps 30` unless asked otherwise. It writes `video.json` with the style's theme colours and type, `public/` with its fonts, and `.gitignore`.
+   - **With the person here,** render 2–3 different styles of the opening frame with `still --style a,b,c` and let them pick (`references/styles.md`).
+   - **With nobody to ask,** use `--style auto`, which picks a style not used recently.
+   - **For an existing project,** read `video.json` first, plus `components/` and `src/` if it has them (Safety). If the folder has `.motionscript/editor.json`, it is linked to a project in the app: read "Editing a live project" in `references/studio.md` before changing it.
+3. **Components for the hero objects.** For each object in the brief's cast that no built-in or kit node already is, and that moves or changes, run `motionscript init --component "<Name>" --json` and draw it in `components/<slug>/` (`references/components.md`). Nothing is installed; the CLI compiles them.
+4. **Vocabulary.** `motionscript nodes --json` lists the node types, your components included, and their commands. Before you use a type, run `motionscript nodes <type> --json` for its fields, defaults and commands. Never guess a prop or command name.
+5. **Write `video.json`.** The format and a full example are in `references/document.md`. Name theme colours and text variants, not hex values and font sizes. Media and fonts go in `public/`. `motionscript fonts add "<Family>" --json` downloads a Google Fonts family, italics included.
+6. **Check.** Run `motionscript check --json` and apply each issue's `fix`, layout warnings included. Repeat until it reports nothing you haven't decided to keep.
+7. **Review the motion.** Run `motionscript check --motion --json && motionscript filmstrip --json` and read every sheet. Write `REVIEW.md` with frame numbers, fix the worst three problems, and look again, at most three rounds (`references/review.md`). Use `still --at <time> --scale 1` for fine detail.
+8. **Render.** Run `motionscript render --json` only when the person asked for the file or approved the frames. It writes `out/<name>.mp4`. Say where the file is.
+9. **Hand over** with `motionscript open --json` when the route says so, and again after each later round of changes.
 
 Commands and flags: `references/commands.md`.
 
 ## Rules
 
+- **Hero objects are components.** An object the piece is about, that moves, changes or recurs, is a component with named commands, not a pile of shapes moved one by one. Built-in shapes are for backgrounds, dividers and one-off decoration (`references/components.md`).
 - **Props are the starting state.** A command changes a node from its `at` on and states only what it changes. Everything else carries forward.
 - **Animate with the command that names the change.** That means `moveTo`, `fadeTo`, `scaleTo`, `rotateTo`, `layoutTo`, `progressTo`, `fillTo`, `strokeTo`, `effectTo`, `countTo`, `append`, or a kit node's own command (`morphTo`, `rangeTo`, `writeTo`…). Never use `to` or `set`: they are the person's escape hatch in the app, and `check` warns on them. If no named command writes a value, say so rather than reach for one.
 - **One thing at a time.** Each frame shows one idea and one picture, with at most one short sentence of text (about eight words) set large. Add no captions, labels or footers beside it. Narration explains, the frame shows.
@@ -67,8 +79,8 @@ The full craft rules and timing arithmetic are in `references/craft.md`.
 
 ## Safety
 
-- **Code-mode projects run their own code.** A project whose `package.json` depends on `@motionscript/server` and has `src/project.ts` is in code mode. Every `check`, `still` and `render` runs its code. Before running anything on a project you did not write here (cloned, downloaded or sent to the person), read `package.json` and everything under `src/`. Say what it does, and stop if anything reaches the network, the shell or files outside the project.
-- **Code mode is opt-in.** `init --code` runs `npm install` in the project. Use it only when the person wants custom nodes written in code and agrees to the install. The app's `open` imports built-in and kit nodes only.
+- **Projects run their own code.** Every `check`, `nodes`, `still`, `filmstrip` and `render` compiles and runs a project's `components/`, and in code mode its `src/`. Before running anything on a project you did not write here (cloned, downloaded or sent to the person), read everything under `components/` and `src/`, and `package.json` if it has one. Say what it does, and stop if anything reaches the network, the shell or files outside the project.
+- **Code mode is for TypeScript projects.** `init --code` runs `npm install` in the project. Use it only when the person wants the project as a TypeScript package; components never need it.
 - **System packages are the person's.** Never run `sudo` or a package manager on your own. Pass on doctor's fix and ask first.
 - **`open` writes to the person's app.** The first `open` imports a project, and plan limits apply. Later ones replace that project's scenes with the file. Open when a round of work is done, `pull` before opening over edits the person made in the app, and use `--new` only when they ask for a copy.
 - **Deleting a project in the app is the person's call.** Ask, naming the project, before `project_delete`.
@@ -80,6 +92,9 @@ The full craft rules and timing arithmetic are in `references/craft.md`.
 | `video.json`: tracks, nodes, commands, easing, variables, theme, assets, fonts, paths, 3D, the kits' parts | `references/document.md` |
 | Every CLI command, its flags and its JSON | `references/commands.md` |
 | Writing `BRIEF.md`: the idea, the look, the hero objects, the shots, and the defaults to avoid | `references/brief.md` |
+| The style library: picking a style, style frames, theme colours and text variants | `references/styles.md` |
+| Writing a component: when, the design rules, a worked example, traps, and the drawing API | `references/components.md` |
+| Reviewing the motion: layout warnings, the filmstrip, `REVIEW.md` | `references/review.md` |
 | Timing, layout, text, safe area and format rules for a video, a short or a deck | `references/craft.md` |
 | Entrance and move timings, eases, overlap, reading holds and cuts that carry across | `references/motion.md` |
 | Handing off to the app, keeping it in step, assets there, and its live scene and library tools | `references/studio.md` |

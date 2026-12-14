@@ -43,9 +43,10 @@ A standalone install runs the newest CLI release. Set `MOTIONSCRIPT_CLI_VERSION`
 .mcp.json                the app relays (motionscript mcp --surface scene|library)
 skills/motionscript/
   SKILL.md               routing, the work loop, the rules
-  references/            the brief, the video document, the CLI, craft, motion, the app, visuals in your own pages, troubleshooting
+  references/            the brief, styles, components, review, the video document, the CLI, craft, motion, the app, visuals, troubleshooting
+  references/custom-node/  a copy of the engine's custom node docs (packages/docs/content/custom-node), refreshed by hand
   scripts/cli.mjs        the launcher every command goes through
-test/                    launcher tests (node --test)
+test/                    launcher, eval and reference tests (node --test; set MOTIONSCRIPT_CLI_BIN to check the references against a CLI build)
 ```
 
 ### The launcher
