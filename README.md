@@ -2,7 +2,7 @@
 
 These skills teach coding agents to make motion graphics and videos with [Motionscript](https://motionscript.dev): explainers, title cards, animated diagrams, charts, math and code animations, and vertical shorts. Ask your agent to "build this with motionscript". It writes the video as a JSON document, checks it, looks at stills, and renders an mp4 through the `motionscript` CLI ([`@motionscript/cli`](https://www.npmjs.com/package/@motionscript/cli)) with no GUI. The engine is open source (Apache-2.0) and downloads on first use through `npx`.
 
-If [the Motionscript app](https://motionscript.dev) is installed, the agent can hand the finished project to it. The app is the desktop editor, and it is optional.
+If [the Motionscript app](https://motionscript.dev) is running, the agent works in it live instead, one scene at a time, through the app's scene tools. Otherwise it can hand a finished project folder to the app. The app is the desktop editor, and it is optional.
 
 ## Install
 

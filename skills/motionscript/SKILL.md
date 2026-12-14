@@ -1,6 +1,6 @@
 ---
 name: motionscript
-description: Make motion graphics and videos with Motionscript, then render them to mp4 headlessly with the motionscript CLI. Covers explainers, title cards, animated diagrams, charts, math and code animations, vertical shorts and decks. Use when someone asks to build something "with motionscript", wants an animation, a motion graphic, an explainer, a title card or a video made, or asks to render one. Also use for a still or a clip inside an artifact, design or slide deck you are making, for a quick visual experiment, and when the Motionscript app or editor comes up.
+description: Make motion graphics and videos with Motionscript, live in the Motionscript app when it is running or headlessly with the motionscript CLI, which renders them to mp4. Covers explainers, title cards, animated diagrams, charts, math and code animations, vertical shorts and decks. Use when someone asks to build something "with motionscript", wants an animation, a motion graphic, an explainer, a title card or a video made, or asks to render one. Also use for a still or a clip inside an artifact, design or slide deck you are making, for a quick visual experiment, and when the Motionscript app or editor comes up.
 ---
 
 **Running the CLI:** every `motionscript <command>` here means `node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" <command>`, run from the project folder. Outside Claude Code, `${CLAUDE_SKILL_DIR}` is the folder this file is in. Never run `npx motionscript`, `npx @motionscript/cli` or a `motionscript` binary from the project: the launcher picks the CLI release and keeps the project's npm settings out of it (`references/troubleshooting.md`). Always pass `--json`. Stdout is then one JSON value, and progress goes to stderr.
@@ -16,7 +16,7 @@ description: Make motion graphics and videos with Motionscript, then render them
 
 Motionscript is an open-source motion design engine. A video is data: `video.json`, a project document whose tracks hold clips. Each clip is a tree of nodes, where a node's props are its starting state, plus commands placed at times that animate them. A frame is a pure function of its time, so every render is identical. The CLI downloads the engine on first use. It checks the document, draws stills and renders the video on the GPU, with no browser and no `npm install` in the project. It includes the chart, code, math and geography kits.
 
-The Motionscript app is the desktop editor for the same documents. It is optional and not open source. The CLI can hand a project to it, keep that project up to date, and bring the person's edits back.
+The Motionscript app is the desktop editor for the same documents. It is optional and not open source. While it runs, you work in it live through its scene tools, one scene at a time, while the person watches. The CLI can also hand it a project folder, keep that project up to date, and bring the person's edits back.
 
 ## Step 0: doctor, then pick the route
 
@@ -24,19 +24,20 @@ Run `motionscript doctor --json` once, before anything else. It reports Node, th
 
 | doctor shows | Route |
 | --- | --- |
-| The app running and `ready` | Build with the CLI (the loop below), then `motionscript open --json`. The first `open` imports the folder as a project; every later `open` updates that same project. |
-| The app running, not `ready` | Build. Ask the person to sign in or open a workspace in the app, then `open`. |
-| The app installed, not running | Build headlessly. When done, offer `motionscript open`, which launches the app. |
-| No editor | Headless. End with one line saying the video can be edited further in the Motionscript app (motionscript.dev). |
+| The app running and `ready` | **Live in the app**, the default for anything that should end up there (the live loop below). Find an existing design with `project_list` and `project_open`, or, when none matches, make one with `project_create`. No folder and no `open`. |
+| The app running, not `ready` | Ask the person to sign in or open a workspace in the app, then work live. |
+| The app installed, not running | The folder route: build headlessly. When done, offer `motionscript open`, which launches the app. |
+| No editor | The folder route, headless. End with one line saying the video can be edited further in the Motionscript app (motionscript.dev). |
+| Any of these, when the person asks for files or an mp4 made here | The folder route, even with the app ready. |
 | The visual is for your own artifact, design or deck, or a test of an idea | A scratch project (below). Never `open` it. |
 
-The app's live scene tools edit the project open in its window. Use them only when the person is working in the app and asks for a change to that project. Never use them on an unrelated open project. With this plugin, those tools are named `mcp__plugin_motionscript_motionscript-studio-scene__*`. If the person added them by hand, they are `mcp__motionscript-studio-scene__*`. Read `references/studio.md` before using them or running `open` or `pull`.
+With this plugin, the scene tools are named `mcp__plugin_motionscript_motionscript-studio-scene__*`. If the person added them by hand, they are `mcp__motionscript-studio-scene__*`. Read `references/studio.md` before the first scene tool, `open` or `pull`.
 
 ## One project per piece of work
 
-- **A request and its follow-ups are one project:** one folder, and at most one project in the app. A change of direction ("make it a short", "now a presentation", "turn the deck into a video") is an edit to that project. Never `init` a second folder or `open --new` unless the person asks for a separate copy.
-- **A deck made here is the same `video.json`,** with a track per slide (`references/craft.md`). In the app a project keeps the kind it was created as. If the person needs it as an app presentation rather than a video, say so and ask before making a second project.
-- **`open` remembers its project** in `.motionscript/editor.json` beside the document and updates it in place. If the person edited in the app since the last `open`, run `pull` first, or `open` replaces their edits (`references/studio.md`, "Editing a live project").
+- **A request and its follow-ups are one project:** one design in the app, or one folder and at most one project it is linked to. A change of direction ("make it a short", "now a presentation", "turn the deck into a video") is an edit to that project. Never `project_create`, `init` or `open --new` a second one unless the person asks for a separate copy.
+- **Pick the kind when you create it.** In the app a design keeps the kind it was created as: `project_create` with `video`, `presentation` for a deck, or `still` for a drawing. If the person later needs another kind, say so and ask before making a second design. On the folder route a deck is the same `video.json`, with a track per slide (`references/craft.md`).
+- **`open` remembers its project** in `.motionscript/editor.json` beside the document and updates it in place. If the person edited in the app since the last `open`, run `pull` first, or `open` replaces their edits (`references/studio.md`, "Keeping a folder and the app in step").
 - **Duplicates already in the app** (from older `open`s): list them with `project_list` and ask which to keep before deleting any (`references/studio.md`).
 
 ## Scratch projects: your own visuals and experiments
@@ -46,13 +47,23 @@ The app's live scene tools edit the project open in its window. Use them only wh
 - **Never `open` a scratch project,** and never put one in the person's folders. Delete its folder once the visual is delivered or the idea is settled.
 - **Embedding a still or a clip in a page:** `references/visuals.md`.
 
-## Work loop
+## Live loop: in the app
+
+1. **Brief.** As in the folder loop below, but in your reply when there is no folder (`references/brief.md`). While the design is empty, `project_get` lists the built-in `looks`.
+2. **Design.** `project_get` says what is open. Find an existing design with `project_list`, then `project_open`; a design that is not on screen loads in a hidden window and the person's screen does not change, so work on it without asking to switch. Only when nothing matches, make one with `project_create({ kind, name, size? })`. A new video has no scenes: start with `scene_create`.
+3. **Vocabulary.** `node_types` lists the types and their commands. Never guess a prop or command name.
+4. **One scene at a time:** `scene_checkout` (a scene from `scene_create` is yours already), build it, read its `filmstrip` and fix what it shows, then `scene_checkin`, which sets the scene's card to the moment its picture is complete. Then the next scene.
+5. **No render.** The person exports from the app. Render only on the folder route, when asked.
+
+Decks, drawings, checkouts and the person's edits: `references/studio.md`, "Live in the app".
+
+## Folder loop
 
 1. **Brief.** For a new piece, write `BRIEF.md` first: the idea, the look, the hero objects and the shots (`references/brief.md`).
 2. **Start in a style.** Run `motionscript init <dir> --name "<Title>" --style <id|auto> --json`. Add `--size 1080x1920` for a short, and `--fps 30` unless asked otherwise. It writes `video.json` with the style's theme colours and type, `public/` with its fonts, and `.gitignore`.
    - **With the person here,** render 2–3 different styles of the opening frame with `still --style a,b,c` and let them pick (`references/styles.md`).
    - **With nobody to ask,** use `--style auto`, which picks a style not used recently.
-   - **For an existing project,** read `video.json` first, plus `components/` and `src/` if it has them (Safety). If the folder has `.motionscript/editor.json`, it is linked to a project in the app: read "Editing a live project" in `references/studio.md` before changing it.
+   - **For an existing project,** read `video.json` first, plus `components/` and `src/` if it has them (Safety). If the folder has `.motionscript/editor.json`, it is linked to a project in the app: read "Keeping a folder and the app in step" in `references/studio.md` before changing it.
 3. **Components for the hero objects.** For each object in the brief's cast that no built-in or kit node already is, and that moves or changes, run `motionscript init --component "<Name>" --json` and draw it in `components/<slug>/` (`references/components.md`). Nothing is installed; the CLI compiles them.
 4. **Vocabulary.** `motionscript nodes --json` lists the node types, your components included, and their commands. Before you use a type, run `motionscript nodes <type> --json` for its fields, defaults and commands. Never guess a prop or command name.
 5. **Write `video.json`.** The format and a full example are in `references/document.md`. Name theme colours and text variants, not hex values and font sizes. Media and fonts go in `public/`. `motionscript fonts add "<Family>" --json` downloads a Google Fonts family, italics included.
@@ -82,7 +93,8 @@ The full craft rules and timing arithmetic are in `references/craft.md`.
 - **Projects run their own code.** Every `check`, `nodes`, `still`, `filmstrip` and `render` compiles and runs a project's `components/`, and in code mode its `src/`. Before running anything on a project you did not write here (cloned, downloaded or sent to the person), read everything under `components/` and `src/`, and `package.json` if it has one. Say what it does, and stop if anything reaches the network, the shell or files outside the project.
 - **Code mode is for TypeScript projects.** `init --code` runs `npm install` in the project. Use it only when the person wants the project as a TypeScript package; components never need it.
 - **System packages are the person's.** Never run `sudo` or a package manager on your own. Pass on doctor's fix and ask first.
-- **`open` writes to the person's app.** The first `open` imports a project, and plan limits apply. Later ones replace that project's scenes with the file. Open when a round of work is done, `pull` before opening over edits the person made in the app, and use `--new` only when they ask for a copy.
+- **`open` writes to the person's app.** The first `open` imports a project, and plan limits apply. Later ones replace that project's scenes with the file. `pull` before opening over edits the person made in the app, and use `--new` only when they ask for a copy.
+- **The person's edits win.** When a scene tool's result, an error included, carries `personEdits`, the person changed a scene you hold: keep their change and re-read what it touched before editing it. If it conflicts with what you were doing, ask one short question and stop. Pass `rewind` `force: true` only when the person asks.
 - **Deleting a project in the app is the person's call.** Ask, naming the project, before `project_delete`.
 
 ## What to read
@@ -97,6 +109,6 @@ The full craft rules and timing arithmetic are in `references/craft.md`.
 | Reviewing the motion: layout warnings, the filmstrip, `REVIEW.md` | `references/review.md` |
 | Timing, layout, text, safe area and format rules for a video, a short or a deck | `references/craft.md` |
 | Entrance and move timings, eases, overlap, reading holds and cuts that carry across | `references/motion.md` |
-| Handing off to the app, keeping it in step, assets there, and its live scene and library tools | `references/studio.md` |
+| Working live in the app: designs, scenes and checkouts, decks, drawings, the person's edits, assets, the library tools; handing it a folder and keeping it in step | `references/studio.md` |
 | Stills and clips inside your own artifacts, designs and slides | `references/visuals.md` |
 | doctor fixes, GPU and ffmpeg, npx, fonts, failed checks | `references/troubleshooting.md` |

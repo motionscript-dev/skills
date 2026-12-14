@@ -19,7 +19,7 @@ Read the JSON, not only the exit code: a `check` with warnings succeeds, and the
 | `fonts` | Lists the font faces a render can use (`{ faces }`): the bundled ones and those in `public/fonts/`, each with its family, weight and slant. |
 | `fonts add "<Family>"…` | Downloads a Google Fonts family, every weight and italic it has, into `public/fonts/` and replies `{ publicDir, added }`. Google Fonts families are open licensed, most under the SIL OFL. |
 | `editors` | Lists registered editors: whether each is running, and when it is, its `/status` (`name`, `version`, `ready`, `workspace`, `project`). |
-| `open [file] [--into <projectId>] [--new]` | Hands the project to a running editor. The first time it imports a new project and records it in `.motionscript/editor.json`; later it updates that project in place. Replies `{ projectId, name, updated }`. `--into` updates the project it names, `--new` imports a copy. If an editor is installed but not running, it launches it and waits up to 60 s. |
+| `open [file] [--into <projectId>] [--new]` | Hands a project folder to the editor (the folder route; with the app running and `ready`, work in it live instead). The first time it imports a new project and records it in `.motionscript/editor.json`; later it updates that project in place. Replies `{ projectId, name, updated }`. `--into` updates the project it names, `--new` imports a copy. It never imports a copy on its own: see "`open` refusals". If an editor is installed but not running, it launches it and waits up to 60 s. |
 | `pull [file] [--project <projectId>]` | Writes the project open in the editor back to the document, with the media it uses in `public/`, and replies `{ projectId, name, files, missingFonts, backup }`. Refuses unless the open project is the linked one or `--project`. The file it replaced is kept in `.motionscript/<name>.before-pull.json`. |
 | `mcp --surface scene\|library` | A stdio MCP server that relays to the running editor's tools. The plugin starts it, so you never run it yourself. |
 
@@ -43,12 +43,23 @@ Pick the moments that matter: the first frame, each beat once its move has lande
 - **Hardware:** frames are drawn at twice the output size and averaged down, and the machine's hardware encoder is used where it works.
 - **Time:** a render takes a while. Tell the person it started, and report the output path when it ends.
 
+## `open` refusals
+
+A refusal imports nothing. Its JSON is `{ error: { code, message, fix, … } }`:
+
+| `error.code` | Means | Then |
+| --- | --- | --- |
+| `NOT_LINKED` | The folder is linked to no project, and the editor already has some named like it. `candidates` lists each `id`, `name`, `kind` and `updatedAt`. | Ask the person which one this is, then `open --into <id>`, or `open --new` for a separate copy. |
+| `LINK_GONE` | The linked project (`projectId`) is not in the editor's open workspace: deleted, or another workspace is open. | Tell the person, then open that workspace, `--into` another project, or `--new` on their say. |
+| `NOT_READY` | The editor runs but nobody is signed in or no workspace is open. | Ask the person to do that, then `open` again. |
+| `NO_EDITOR` | No editor is installed. | Stay headless. |
+
 ## Project modes
 
 - **Document mode (the default):** a folder with `video.json`, `public/` and, optionally, `components/`. The CLI's own engine renders it with every built-in node, the chart, code, math and geography kits, and the project's components, which it compiles on every command (cached in `.motionscript/cache/`). Nothing is installed in the folder.
 - **Code mode:** the folder's `package.json` depends on `@motionscript/server`, and `src/project.ts` exports the project's own nodes. The CLI then loads the engine and that entry from the project's `node_modules` and warns when the versions differ from its own. A code-mode project doesn't read `components/`: its node types are the ones `src/project.ts` exports. Use it only when the person wants a TypeScript package.
 
-## Typical session
+## Typical session (the folder route)
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" doctor --json
