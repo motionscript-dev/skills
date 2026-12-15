@@ -18,15 +18,21 @@ Motionscript is an open-source motion design engine. A video is data: `video.jso
 
 The Motionscript app is the desktop editor for the same documents. It is optional and not open source. While it runs, you work in it live through its scene tools, one scene at a time, while the person watches. The CLI can also hand it a project folder, keep that project up to date, and bring the person's edits back.
 
-## Step 0: doctor, then pick the route
+## Step 0: doctor, where it ends up, then the route
 
-Run `motionscript doctor --json` once, before anything else. It reports Node, the GPU, ffmpeg and the editors it knows about. For each problem it gives an exact `fix`. ffmpeg, GPU drivers and system libraries are the person's own install: tell them what is missing and pass on the fix, and ask before you run any install command. Stills need no ffmpeg. `render` does.
+Run `motionscript doctor --json` once, before anything else. It reports Node, the GPU, ffmpeg and the editors it knows about: for each, whether it is installed, running and `ready`, and the `workspace` it has open. For each problem it gives an exact `fix`. ffmpeg, GPU drivers and system libraries are the person's own install: tell them what is missing and pass on the fix, and ask before you run any install command. Stills need no ffmpeg. `render` does.
+
+**Settle where the result goes before you build anything.** Building first and finding out afterwards that the app can't take it means building twice, and every extra import is another project in the person's workspace.
+- When an editor is installed or running and the request doesn't say where the result goes, ask once, up front: in the Motionscript app (in which workspace), or as files or an mp4 here.
+- When it goes in the app, the workspace must be open there first. `doctor` or `motionscript editors --json` shows the `workspace` each running editor has open. If none has the one the person named (a name, or a workspace folder such as `C:\Users\…\Workspace`), ask them to open it, and check again before you build.
+- Two copies of the app can run at once (a release and a development build). Work in the one that has the workspace open, and pass `--editor <id>` or `--workspace` to `open`.
+- Then build once, in that place: live in that workspace, or a folder handed over with `motionscript open --workspace <name or folder> --json`.
 
 | doctor shows | Route |
 | --- | --- |
 | The app running and `ready` | **Live in the app**, the default for anything that should end up there (the live loop below). Find an existing design with `project_list` and `project_open`, or, when none matches, make one with `project_create`. No folder and no `open`. |
-| The app running, not `ready` | Ask the person to sign in or open a workspace in the app, then work live. |
-| The app installed, not running | The folder route: build headlessly. When done, offer `motionscript open`, which launches the app. |
+| The app running, not `ready` | Ask the person to sign in and open the workspace it belongs in, and wait for `ready` before building anything. Then work live. |
+| The app installed, not running | Ask whether it should end up in the app. If so, the folder route, handed over once with `motionscript open --workspace …`, which launches the app (and refuses if another workspace opens). If not, the folder route alone. |
 | No editor | The folder route, headless. End with one line saying the video can be edited further in the Motionscript app (motionscript.dev). |
 | Any of these, when the person asks for files or an mp4 made here | The folder route, even with the app ready. |
 | The visual is for your own artifact, design or deck, or a test of an idea | A scratch project (below). Never `open` it. |
@@ -38,6 +44,8 @@ With this plugin, the scene tools are named `mcp__plugin_motionscript_motionscri
 - **A request and its follow-ups are one project:** one design in the app, or one folder and at most one project it is linked to. A change of direction ("make it a short", "now a presentation", "turn the deck into a video") is an edit to that project. Never `project_create`, `init` or `open --new` a second one unless the person asks for a separate copy.
 - **Pick the kind when you create it.** In the app a design keeps the kind it was created as: `project_create` with `video`, `presentation` for a deck, or `still` for a drawing. If the person later needs another kind, say so and ask before making a second design. On the folder route a deck is the same `video.json`, with a track per slide (`references/craft.md`).
 - **`open` remembers its project** in `.motionscript/editor.json` beside the document and updates it in place. If the person edited in the app since the last `open`, run `pull` first, or `open` replaces their edits (`references/studio.md`, "Keeping a folder and the app in step").
+- **Renaming the document, adding scenes or rebuilding it is still the same project.** Run `open` again; it updates that project. If `open` refuses (`NOT_LINKED`, `LINK_GONE`, `WRONG_WORKSPACE`, `NOT_READY`), stop and ask the person. Never answer a refusal with `--new` on your own.
+- **Components travel with `open`.** A project folder's `components/` become the project's modules in the app. Don't also write them by hand with the library tools.
 - **Duplicates already in the app** (from older `open`s): list them with `project_list` and ask which to keep before deleting any (`references/studio.md`).
 
 ## Scratch projects: your own visuals and experiments
@@ -77,6 +85,7 @@ Commands and flags: `references/commands.md`.
 ## Rules
 
 - **Hero objects are components.** An object the piece is about, that moves, changes or recurs, is a component with named commands, not a pile of shapes moved one by one. Built-in shapes are for backgrounds, dividers and one-off decoration (`references/components.md`).
+- **A 3D subject is a 3D stage, not a shader.** Build an object or a place the camera could circle (a tank, a product, a building, a planet, a room) as a `canvas3d`. Fill it with 3D nodes and `component3d`s, light it with the stage's `lights` and `environment`, and move it with its camera. Don't paint a whole 3D scene as one flat shader fill: it can't be orbited, relit or edited in the app. A shader is right as a material on a 3D mesh (water, glass), as a sky or environment, as a full-frame effect with no 3D form, or when the person asks for one.
 - **Props are the starting state.** A command changes a node from its `at` on and states only what it changes. Everything else carries forward.
 - **Animate with the command that names the change.** That means `moveTo`, `fadeTo`, `scaleTo`, `rotateTo`, `layoutTo`, `progressTo`, `fillTo`, `strokeTo`, `effectTo`, `countTo`, `append`, or a kit node's own command (`morphTo`, `rangeTo`, `writeTo`…). Never use `to` or `set`: they are the person's escape hatch in the app, and `check` warns on them. If no named command writes a value, say so rather than reach for one.
 - **One thing at a time.** Each frame shows one idea and one picture, with at most one short sentence of text (about eight words) set large. Add no captions, labels or footers beside it. Narration explains, the frame shows.

@@ -122,6 +122,36 @@ export function documentStats(doc) {
   return { tracks: tracks.length, nodes, primitives, commands, duration, fps: doc.fps ?? 30, types };
 }
 
+const VIEWPORTS_3D = new Set(["canvas3d", "axes3d"]);
+
+const hasShaderFill = (fill) => (Array.isArray(fill) ? fill : [fill]).some((f) => f?.type === "shader");
+
+/**
+ * How a document draws its scenes: `3d` on a 3D viewport, `shader` when a flat 2D node's shader fill fakes the
+ * picture, `mixed` for both, `2d` for neither. A shader inside a 3D stage (an environment, a material) is part of
+ * the 3D route, not a fake of it.
+ */
+export function sceneApproach(doc) {
+  let stages = 0;
+  let flatShaders = 0;
+  for (const track of doc.tracks ?? []) {
+    const nodes = track.clip?.nodes ?? [];
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const in3d = (node) => {
+      for (let p = byId.get(node.parentId), hops = 0; p && hops < 64; p = byId.get(p.parentId), hops++) {
+        if (VIEWPORTS_3D.has(p.type)) return true;
+      }
+      return false;
+    };
+    for (const node of nodes) {
+      if (VIEWPORTS_3D.has(node.type)) stages++;
+      else if (!in3d(node) && hasShaderFill(node.props?.fill)) flatShaders++;
+    }
+  }
+  const approach = stages ? (flatShaders ? "mixed" : "3d") : flatShaders ? "shader" : "2d";
+  return { approach, stages, flatShaders };
+}
+
 /** Component keys declared in source text (`key: 'car'`). */
 export function componentKeys(source) {
   return [...source.matchAll(/\bkey\s*:\s*["'`]([A-Za-z][\w-]*)["'`]/g)].map((m) => m[1]);

@@ -5,7 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { basename, dirname, join, relative as nativeRelative, resolve } from "node:path";
 
 const relative = (from, to) => nativeRelative(from, to).replace(/\\/g, "/");
-import { componentKeys, documentStats, findDocument, fingerprint, isMain, listFiles, parseArgs, readJson, run, sheetFrames } from "./lib.mjs";
+import { componentKeys, documentStats, findDocument, sceneApproach, fingerprint, isMain, listFiles, parseArgs, readJson, run, sheetFrames } from "./lib.mjs";
 
 const FONTS = ["C:/Windows/Fonts/arialbd.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"];
 const PER_SHEET = 16;
@@ -60,7 +60,7 @@ export function tile(cells, outDir) {
 }
 
 /** Collects one run folder (see run.mjs for its layout) and writes `metrics.json` beside it. */
-export async function collect(runDir, { pluginDir, env = process.env, kind = "video" } = {}) {
+export async function collect(runDir, { pluginDir, env = process.env, kind = "video", expect = null } = {}) {
   const project = join(runDir, "project");
   const launcher = launcherOf(pluginDir);
   const metrics = { project: relative(runDir, project) };
@@ -79,6 +79,8 @@ export async function collect(runDir, { pluginDir, env = process.env, kind = "vi
   const doc = readJson(docFile);
   metrics.document = relative(runDir, docFile);
   metrics.stats = documentStats(doc);
+  metrics.scene = sceneApproach(doc);
+  if (expect?.approach) metrics.expected = { approach: expect.approach, met: metrics.scene.approach === expect.approach };
 
   const sources = [
     ...listFiles(join(docDir, "src"), (n) => /\.(ts|tsx)$/.test(n)),

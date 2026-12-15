@@ -6,7 +6,7 @@ Read the JSON, not only the exit code: a `check` with warnings succeeds, and the
 
 | Command | Does |
 | --- | --- |
-| `doctor [--verbose]` | Checks Node, the GPU adapter, ffmpeg and ffprobe with their encoders, and on Linux PipeWire. Reports the project's mode and the editors registered on this machine. With `--json` it is a summary: versions, each problem with its `fix`, and the editors. `--verbose` gives every probe in full. |
+| `doctor [--verbose]` | Checks Node, the GPU adapter, ffmpeg and ffprobe with their encoders, and on Linux PipeWire. Reports the project's mode and the editors registered on this machine. With `--json` it is a summary: versions, each problem with its `fix`, and the editors (`id`, `installed`, `running`, `ready`, and the `workspace` open in each). `--verbose` gives every probe in full. |
 | `init [dir] [--size 1920x1080\|short\|square] [--fps 30] [--name "Title"] [--style <id\|auto>] [--tag <t>] [--code]` | Writes `video.json` (a one-track project with `formatVersion`), `public/` and `.gitignore`. `--style` starts it in a style from the library: its theme colours and type presets, and its fonts fetched into `public/fonts/` (bundled faces stand in offline, listed under `fallbacks`). `auto` picks the least recently used style, among those tagged `--tag` if given. `--code` also writes `package.json` pinned to this CLI's version and `src/project.ts`, and runs `npm install` (see Project modes). |
 | `init --component "<Name>"` | Starts `components/<slug>/node.tsx` in the project: a key, one state, one named command and a render. Replies `{ component: { slug, key, file } }`. |
 | `nodes [type] [--all]` | Lists every node type the project can use, with its commands and its `origin` (`"components/<slug>"` for the project's own). With a type, lists the props (kind and default) and commands that type adds to its `base` (`node2d`, `node3d` or `audio`). `nodes base` lists the shared ones once: position, size, scale, rotation, opacity, pivot, effects, layout, and `moveTo`, `fadeTo`, `scaleTo` and the rest. `--all` lists everything for one type. |
@@ -18,8 +18,8 @@ Read the JSON, not only the exit code: a `check` with warnings succeeds, and the
 | `render [file] [--out out/<name>.mp4] [--codec] [--quality high\|standard] [--scale]` | Validates, then renders the video. Needs ffmpeg. |
 | `fonts` | Lists the font faces a render can use (`{ faces }`): the bundled ones and those in `public/fonts/`, each with its family, weight and slant. |
 | `fonts add "<Family>"…` | Downloads a Google Fonts family, every weight and italic it has, into `public/fonts/` and replies `{ publicDir, added }`. Google Fonts families are open licensed, most under the SIL OFL. |
-| `editors` | Lists registered editors: whether each is running, and when it is, its `/status` (`name`, `version`, `ready`, `workspace`, `project`). |
-| `open [file] [--into <projectId>] [--new]` | Hands a project folder to the editor (the folder route; with the app running and `ready`, work in it live instead). The first time it imports a new project and records it in `.motionscript/editor.json`; later it updates that project in place. Replies `{ projectId, name, updated }`. `--into` updates the project it names, `--new` imports a copy. It never imports a copy on its own: see "`open` refusals". If an editor is installed but not running, it launches it and waits up to 60 s. |
+| `editors` | Lists registered editors: whether each is running, and when it is, its `/status` (`ready`, `workspace` as `{ id, name }`, `project`, `features`). |
+| `open [file] [--workspace <name\|id\|folder>] [--into <projectId>] [--new]` | Hands a project folder to the editor (the folder route; with the app running and `ready`, work in it live instead). The first time it imports a new project and records it in `.motionscript/editor.json`; later it updates that project in place. Replies `{ projectId, name, updated }`. `--workspace` imports only into an editor with that workspace open. `--into` updates the project it names (its `projectId` or `documentId` from `project_list`), `--new` imports a copy. It never imports a copy on its own: see "`open` refusals". If an editor is installed but not running, it launches it and waits up to 60 s. |
 | `pull [file] [--project <projectId>]` | Writes the project open in the editor back to the document, with the media it uses in `public/`, and replies `{ projectId, name, files, missingFonts, backup }`. Refuses unless the open project is the linked one or `--project`. The file it replaced is kept in `.motionscript/<name>.before-pull.json`. |
 | `mcp --surface scene\|library` | A stdio MCP server that relays to the running editor's tools. The plugin starts it, so you never run it yourself. |
 
@@ -52,6 +52,7 @@ A refusal imports nothing. Its JSON is `{ error: { code, message, fix, … } }`:
 | `NOT_LINKED` | The folder is linked to no project, and the editor already has some named like it. `candidates` lists each `id`, `name`, `kind` and `updatedAt`. | Ask the person which one this is, then `open --into <id>`, or `open --new` for a separate copy. |
 | `LINK_GONE` | The linked project (`projectId`) is not in the editor's open workspace: deleted, or another workspace is open. | Tell the person, then open that workspace, `--into` another project, or `--new` on their say. |
 | `NOT_READY` | The editor runs but nobody is signed in or no workspace is open. | Ask the person to do that, then `open` again. |
+| `WRONG_WORKSPACE` | With `--workspace`: the editor has another workspace open (`workspace`). Nothing was imported. | Ask the person to open the right workspace, then `open` again. |
 | `NO_EDITOR` | No editor is installed. | Stay headless. |
 
 ## Project modes
@@ -63,6 +64,7 @@ A refusal imports nothing. Its JSON is `{ error: { code, message, fix, … } }`:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" doctor --json
+# for the app: ask which workspace, have it open there (doctor's editors[].workspace), then build
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" init hello --name "Hello" --style auto --json
 cd hello
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" init --component "Lighthouse" --json
@@ -74,7 +76,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" filmstrip --json
 # REVIEW.md, fix the worst three, look again
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" still --at 2.5s --scale 1 --json
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" render --json        # when asked or approved
-node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" open --json          # when the route says so
+node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" open --workspace "Channel" --json   # when the route says so
 # later rounds, after the person edited in the app:
 node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" pull --json          # app edits back into video.json
 # edit, check, still, then

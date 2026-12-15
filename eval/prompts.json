@@ -62,5 +62,14 @@
     "animated": true,
     "prompt": "Make a 30-second explainer to go under this narration: \"Every second, the sun turns four million tonnes of matter into energy. That light takes eight minutes to reach us. Plants catch a tiny fraction of it, and that fraction feeds almost everything alive.\"",
     "deliver": "Render the finished video into ./out. No audio is needed; time the beats to the narration at about 2.5 words a second."
+  },
+  {
+    "id": "glasstank",
+    "kind": "video",
+    "breadth": "specific",
+    "animated": true,
+    "prompt": "Make a hyper-realistic 12-second video of an ocean inside a glass box, the camera slowly circling it.",
+    "deliver": "Render the finished video into ./out.",
+    "expect": { "approach": "3d" }
   }
 ]

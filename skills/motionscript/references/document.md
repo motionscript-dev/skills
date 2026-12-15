@@ -163,6 +163,7 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
 
 **3D:**
 
+- **A 3D subject goes on a 3D stage.** Something with depth that the camera could circle is a `canvas3d` holding 3D nodes (`box3d`, `sphere3d`, `group3d`, your `component3d`s), lit by the stage's `lights` and `environment`. Don't fake it with a shader fill on a flat `rect`. Shaders belong on a 3D mesh's material, in the stage's `environment`, or in a full-frame effect, unless the person asks for a shader.
 - `axes3d` is its own viewport: put it straight on the stage, never inside `canvas3d`. `surfacePlot3d`, `curvePlot3d`, `vectorArrow3d` and `plotPoint3d` go in it. Graph z is up.
 - **Inside `axes3d`, only a child's position is graph units.** Its own geometry stays in scene units on the scene's axes (scene x is graph y, scene y is graph z, scene z is graph x). A `line3d`'s `points`, a box's size and a mesh's vertices do not follow the ranges. To join graph points, use `vectorArrow3d` (`tail` and `head` are graph units) or a straight `curvePlot3d`: `"(x0 + (x1 - x0)t, y0 + (y1 - y0)t, z0 + (z1 - z0)t)"` over `"domain": [0, 1]`.
 - **`group3d`** holds 3D nodes so they move together: its `x`/`y`/`z`, `rotationX`/`rotationY`/`rotationZ` and `scaleX`/`scaleY`/`scaleZ` apply to everything inside, and `moveTo`, `rotateTo` (`"args": { "rotationY": 90 }`) and `scaleTo` on it animate the whole rig.

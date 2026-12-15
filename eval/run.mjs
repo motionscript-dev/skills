@@ -97,7 +97,7 @@ async function runOne({ variant, prompt, seed, out, model, tools, timeoutMinutes
   const result = { variant: variant.name, prompt: prompt.id, seed, wallSeconds: Math.round((Date.now() - started) / 1000), ...resultOf(r.stdout) };
   writeFileSync(join(dir, "result.json"), JSON.stringify(result, null, 2));
   process.stderr.write(`done   ${variant.name}/${prompt.id}-s${seed} in ${result.wallSeconds}s${result.ok ? "" : " (failed)"}\n`);
-  await collect(dir, { pluginDir: variant.plugin, env, kind: prompt.kind });
+  await collect(dir, { pluginDir: variant.plugin, env, kind: prompt.kind, expect: prompt.expect ?? null });
   return { variant: variant.name, prompt: prompt.id, seed, dir: `${variant.name}/${prompt.id}-s${seed}` };
 }
 

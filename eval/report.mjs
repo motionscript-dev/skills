@@ -113,7 +113,7 @@ if (isMain(import.meta.url)) {
   <figcaption><b>seed ${r.seed}</b> ${s ? `<span class="score">${fmt(s.overall, 0)}/10</span>` : ""}</figcaption>
   ${sheet ? `<img src="${sheet}" alt="">` : `<div class="missing">${esc(r.metrics?.error ?? r.metrics?.sheetError ?? "no sheet")}</div>`}
   <p class="meta">${r.metrics?.stats ? `${r.metrics.stats.nodes} nodes · ${r.metrics.stats.primitives} primitives · ${fmt(r.metrics.stats.duration)} s` : ""}
-  · components: ${comps.length ? esc(comps.join(", ")) : "none"} · ${fmt((r.result?.seconds ?? 0) / 60)} min
+  · components: ${comps.length ? esc(comps.join(", ")) : "none"}${r.metrics?.scene ? ` · drawn: ${esc(r.metrics.scene.approach)}${r.metrics.expected ? (r.metrics.expected.met ? " ✓" : ` ✗ (wanted ${esc(r.metrics.expected.approach)})`) : ""}` : ""} · ${fmt((r.result?.seconds ?? 0) / 60)} min
   ${video ? ` · <a href="${esc(`${r.dir}/${video}`.replace(/\\/g, "/"))}">video</a>` : ""}</p>
   ${s ? `<p class="meta">${["idea", "composition", "typography", "colour", "motion", "objects", "craft"].map((c) => `${c} ${s[c] ?? "–"}`).join(" · ")}</p><p class="fix">${esc(s.fix ?? "")}</p>` : ""}
 </figure>`;

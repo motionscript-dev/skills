@@ -13,7 +13,8 @@ The app registers itself in a per-user file, `~/.motionscript/editors/<id>.json`
 `motionscript editors --json` (and `doctor`) report each registered editor. For one that is running, they also report its status:
 
 - `ready` turns true once someone is signed in and a workspace is open.
-- `workspace` and `project` say what is open.
+- `workspace` (`{ id, name }`) and `project` say what is open. Check it before building for the app: the person's workspace has to be the open one (SKILL.md, Step 0).
+- A release and a development build can both be registered, and both can run. Only one may have the workspace open; `open --editor <id>` or `open --workspace` picks it.
 
 Never read or edit these files yourself, and never use the token inside them: go through the CLI.
 
@@ -77,19 +78,25 @@ The person can edit while you work. Their change is the one that stands.
 
 The library tools author **modules**, which are custom node types in the person's library in the app. Use them only when the person asks for a new component in the app, with the same rules as `references/components.md`. A project built in a folder carries its components to the app with `open`, so don't recreate them with these tools.
 
+- **A module's key is its identity.** `module_write` without a `moduleId` edits the node this project can already place under the key its source declares, rather than starting a second one. A key another project's node holds is refused, naming that node's `moduleId`.
+- **Save as soon as it builds.** An unsaved module (an id starting `draft-`) lives only in the app window that made it. It is gone if that window reloads or closes, and a call naming it then says so. Call `module_save` right after the first `ready` build, then keep editing the saved module.
+- **Write the source in one call.** Pass the whole file in `source`. Don't send it through a script that starts a new connection per call.
+
 ## The folder route: build here, then open
 
 Use this when the app is not running or not installed, when the person wants an mp4 rendered here, or when they ask for the files.
 
 1. **Build the project folder headlessly:** the work loop in SKILL.md, components included. Keep it in document mode: the app takes `components/`, but not a code-mode `src/`.
-2. **Hand it over** with `motionscript open --json`.
+2. **Hand it over** with `motionscript open --workspace <name or folder> --json`. With `--workspace` it imports only into an app that has that workspace open; a workspace folder is matched by its `workspace.json`. Leave it out only when the person didn't name a workspace.
    - **The first `open`** imports the document, with the files it names from `public/` and the components in `components/`, as a new project in the open workspace. Each component becomes one of the project's modules in the app; a later `open` updates those modules rather than adding copies. It records that project in `.motionscript/editor.json` beside the document and replies `{ projectId, name, updated: false }`. Tell the person it is open in the app, under that name.
    - **Every later `open`** from the same folder updates that project in place and replies `updated: true`: its scenes are replaced by the file's, under the same name. Run it after each round of changes the person should see in the app.
-   - **`--into <projectId>`** updates another project (find it with `project_list`) and links the folder to it. **`--new`** imports a separate copy; use it only when the person asks for one.
-   - If the app is installed but not running, `open` launches it and waits for it to start. If it is not `ready`, ask the person to sign in or open a workspace, then run `open` again.
+   - **`--into <projectId>`** updates another project and links the folder to it. It takes the `projectId` or the `documentId` that `project_list` gives. **`--new`** imports a separate copy; use it only when the person asks for one.
+   - **Renaming the document doesn't change the project.** The link, not the name, says which project `open` updates.
+   - If the app is installed but not running, `open` launches it and waits for it to start. If it is not `ready`, ask the person to sign in or open the workspace, then run `open` again.
 3. **`open` never imports a copy on its own.** It refuses, imports nothing, and says why in `error.code`:
    - **`NOT_LINKED`:** the folder is linked to no project, and the app already has one or more named like it. `error.candidates` lists each with its `id`, `name`, `kind` and `updatedAt`. Ask the person which one this is, then run `motionscript open --into <id> --json`, or `motionscript open --new --json` if they want a separate copy.
    - **`LINK_GONE`:** the linked project (`error.projectId`) is not in the open workspace: it was deleted, or another workspace is open. Tell the person, and ask whether to open that workspace, update another project (`--into`) or import a new one (`--new`).
+   - **`WRONG_WORKSPACE`:** with `--workspace`, the app has another workspace open (`error.workspace`). Ask the person to open the right one, then run `open` again.
 4. **Pass on any other refusal in the app's own words.** Examples: a plan limit such as the Free plan's one video, or a node type it does not know. Don't work around it.
 
 Not rendering is fine on this route: the person can export from the app. Render here only if they ask for the file.

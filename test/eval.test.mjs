@@ -12,6 +12,7 @@ import {
   hamming,
   parseArgs,
   pool,
+  sceneApproach,
   sheetFrames,
   shuffled,
 } from "../eval/lib.mjs";
@@ -46,6 +47,29 @@ describe("documentStats", () => {
     assert.equal(s.commands, 3);
     assert.equal(s.duration, 3.5);
     assert.equal(s.types.car, 1);
+  });
+});
+
+describe("sceneApproach", () => {
+  const scene = (nodes) => ({ tracks: [{ startAt: 0, duration: 1, clip: { nodes } }] });
+  const shader = { type: "shader", source: "fn fill() {}" };
+  test("a 3D stage is the 3D route, shaders inside it included", () => {
+    const s = sceneApproach(scene([
+      { id: "r", type: "canvas2d" },
+      { id: "s", type: "canvas3d", parentId: "r", props: { environment: shader } },
+      { id: "w", type: "oceanWater", parentId: "s", props: { fill: [shader] } },
+    ]));
+    assert.deepEqual(s, { approach: "3d", stages: 1, flatShaders: 0 });
+  });
+  test("a flat node's shader fill faking the picture is the shader route", () => {
+    assert.equal(sceneApproach(scene([{ id: "r", type: "canvas2d" }, { id: "q", type: "rect", parentId: "r", props: { fill: [shader] } }])).approach, "shader");
+    assert.equal(sceneApproach(scene([{ id: "r", type: "canvas2d" }, { id: "q", type: "rect", parentId: "r", props: { fill: "#fff" } }])).approach, "2d");
+  });
+  test("both is mixed", () => {
+    assert.equal(sceneApproach({ tracks: [
+      scene([{ id: "q", type: "rect", props: { fill: shader } }]).tracks[0],
+      scene([{ id: "s", type: "canvas3d" }]).tracks[0],
+    ] }).approach, "mixed");
   });
 });
 

@@ -15,6 +15,7 @@ Don't write one:
 
 - for text, layout, a chart, a map, a formula or code: the kits do those (`nodes --json`). Do write one for the object a chart or map points at: the product, the machine, the device, the character;
 - for one-off decoration: a background shape, a divider, a single icon that never changes;
+- as a flat 2D component or a full-frame shader for something three-dimensional: a 3D object is a `component3d` on a `canvas3d`, with its look in materials (a shader material for water or glass is fine);
 - for a still or a poster whose objects never move: draw them with built-in shapes, or write a component only where it saves a lot of repetition (a row of identical houses, a forest of trees).
 
 ## Start one
@@ -141,7 +142,7 @@ All under `references/custom-node/`:
 | Commands with their own choreography (`run`, overshoot, stagger, sequences) | `commands.mdx` |
 | Children inside a component (a phone whose screen holds text), and the built-in modules (`Paint`, `Flow`, `Shapes`) | `introduction.mdx` |
 | Images, fonts and sounds a component uses | `declaring-assets.mdx` |
-| A 3D object: `component3d`, meshes, materials, lights, shaders | `graphics-3d/overview.mdx`, then `objects.mdx`, `materials.mdx`, `custom-component.mdx` |
+| A 3D object (the default for anything with depth): `component3d`, meshes, materials, lights, shader materials | `graphics-3d/overview.mdx`, then `objects.mdx`, `materials.mdx`, `custom-component.mdx` |
 
 These files are a copy of the engine's docs (motionscript.dev/docs/custom-node). A link inside them to `/docs/...` points at that site.
 
