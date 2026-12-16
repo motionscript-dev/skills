@@ -68,9 +68,9 @@ Decks, drawings, checkouts and the person's edits: `references/studio.md`, "Live
 ## Folder loop
 
 1. **Brief.** For a new piece, write `BRIEF.md` first: the idea, the look, the hero objects and the shots (`references/brief.md`).
-2. **Start in a style.** Run `motionscript init <dir> --name "<Title>" --style <id|auto> --json`. Add `--size 1080x1920` for a short, and `--fps 30` unless asked otherwise. It writes `video.json` with the style's theme colours and type, `public/` with its fonts, and `.gitignore`.
-   - **With the person here,** render 2–3 different styles of the opening frame with `still --style a,b,c` and let them pick (`references/styles.md`).
-   - **With nobody to ask,** use `--style auto`, which picks a style not used recently.
+2. **Start in a theme.** Run `motionscript init <dir> --name "<Title>" --theme <id|auto|path> --json`. Add `--size 1080x1920` for a short, and `--fps 30` unless asked otherwise. It writes `video.json` with the theme's colours and text variants, `THEME.md` (read it first), `public/` with its fonts, and `.gitignore`.
+   - **With the person here,** render 2–3 different themes of the opening frame with `still --theme a,b,c` and let them pick (`references/themes.md`).
+   - **With nobody to ask,** use `--theme auto`, which picks a theme not used recently.
    - **For an existing project,** read `video.json` first, plus `components/` and `src/` if it has them (Safety). If the folder has `.motionscript/editor.json`, it is linked to a project in the app: read "Keeping a folder and the app in step" in `references/studio.md` before changing it.
 3. **Components for the hero objects.** For each object in the brief's cast that no built-in or kit node already is, and that moves or changes, run `motionscript init --component "<Name>" --json` and draw it in `components/<slug>/` (`references/components.md`). Nothing is installed; the CLI compiles them.
 4. **Vocabulary.** `motionscript nodes --json` lists the node types, your components included, and their commands. Before you use a type, run `motionscript nodes <type> --json` for its fields, defaults and commands. Never guess a prop or command name.
@@ -113,7 +113,7 @@ The full craft rules and timing arithmetic are in `references/craft.md`.
 | `video.json`: tracks, nodes, commands, easing, variables, theme, assets, fonts, paths, 3D, the kits' parts | `references/document.md` |
 | Every CLI command, its flags and its JSON | `references/commands.md` |
 | Writing `BRIEF.md`: the idea, the look, the hero objects, the shots, and the defaults to avoid | `references/brief.md` |
-| The style library: picking a style, style frames, theme colours and text variants | `references/styles.md` |
+| The theme library: picking a theme, theme frames, `THEME.md`, theme colours and text variants | `references/themes.md` |
 | Writing a component: when, the design rules, a worked example, traps, and the drawing API | `references/components.md` |
 | Reviewing the motion: layout warnings, the filmstrip, `REVIEW.md` | `references/review.md` |
 | Timing, layout, text, safe area and format rules for a video, a short or a deck | `references/craft.md` |
