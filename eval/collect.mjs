@@ -65,7 +65,7 @@ export async function collect(runDir, { pluginDir, env = process.env, kind = "vi
   const launcher = launcherOf(pluginDir);
   const metrics = { project: relative(runDir, project) };
   const docFile = findDocument(project);
-  const outFiles = listFiles(project, (name) => /\.(mp4|webm|png|jpe?g)$/i.test(name)).filter((f) => /[\\/]out[\\/]/.test(f) && !/[\\/]out[\\/](stills|filmstrip|style-frames)[\\/]/.test(f));
+  const outFiles = listFiles(project, (name) => /\.(mp4|webm|png|jpe?g)$/i.test(name)).filter((f) => /[\\/]out[\\/]/.test(f) && !/[\\/]out[\\/](stills|filmstrip|theme-frames)[\\/]/.test(f));
   metrics.outputs = outFiles.map((f) => relative(runDir, f));
   metrics.videos = metrics.outputs.filter((f) => /\.(mp4|webm)$/i.test(f));
   metrics.images = metrics.outputs.filter((f) => /\.(png|jpe?g)$/i.test(f));
