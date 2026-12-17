@@ -32,10 +32,10 @@ Never pick a theme used in the last three pieces on this machine unless the pers
 ## Start the project in it
 
 ```bash
-motionscript init <dir> --name "<Title>" --theme <id|auto|path> [--tag <t>] [--mode <m>] --json
+motionscript init <dir> --name "<Title>" --theme <id|auto|path> [--tag <t>] --json
 ```
 
-- It compiles the theme into `video.json`'s `theme`: colours by name (`background`, `surface`, `ink`, `muted`, `primary`, `secondary`, `accent`, `rule`, `series-1`…) and text variants (`title`, `heading`, `body`, `label`, `figure`), and records `themeSource` (the theme's id, revision and mode) beside it.
+- It compiles the theme into `video.json`'s `theme`: colours by name (`background`, `surface`, `ink`, `muted`, `primary`, `secondary`, `accent`, `rule`, `series-1`…) and text variants (`title`, `heading`, `body`, `label`, `figure`), and records `themeSource` (the theme's id and revision) beside it.
 - It writes `THEME.md`: the theme's guide, every colour and text style with its usage note, fonts, motion, `avoid` and rules. **Read `THEME.md` before you build.**
 - It fetches the theme's fonts into `public/fonts/`. Offline, bundled faces stand in and the JSON lists them under `fallbacks`.
 - It records the pick for `auto` and `lastUsed`.
