@@ -80,6 +80,7 @@ The library tools author **modules**, which are custom node types in the person'
 
 - **A module's key is its identity.** `module_write` without a `moduleId` edits the node this project can already place under the key its source declares, rather than starting a second one. A key another project's node holds is refused, naming that node's `moduleId`.
 - **Save as soon as it builds.** An unsaved module (an id starting `draft-`) lives only in the app window that made it. It is gone if that window reloads or closes, and a call naming it then says so. Call `module_save` right after the first `ready` build, then keep editing the saved module.
+- **Frame its card.** If `module_thumbnail` is in the tool list, call it after `module_save` with `at`, the second of the component's own scene where its move has landed, and `props`, real values for that picture (a gauge at 72, not 0). It returns the picture. Look at it, and call again until you would know the component at 100 pixels across without its name (`references/components.md`, Its picture). It changes the card only, never the component's defaults, and it leaves a picture the person uploaded alone.
 - **Write the source in one call.** Pass the whole file in `source`. Don't send it through a script that starts a new connection per call.
 
 The scene tools also save the person's other reusable Library items, each as a workspace row the Library shows at once. Make one only when the person asks for a reusable one, or the same look recurs through their piece.

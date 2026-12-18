@@ -119,6 +119,16 @@ The fills name theme colours (`surface`, `ink`, `primary`), so the gauge follows
 - **Size from `ctx.size`,** so the document sizes the object with `width` and `height`.
 - **Design it.** It is on screen for the whole piece: real proportions, one corner language, layered fills (a body, a shade, a highlight) and one detail that makes it read as that object.
 
+## Its picture
+
+In the app a component has a card about 100 pixels across, with its name over the foot. Until someone frames it, the app draws that picture from the component's defaults and its first commands, so make those show it well:
+
+- **Defaults that look finished.** A gauge rests at a real level, not 0. A list holds three plausible rows, not none. The size comes from `defaults` (`width`, `height`), in the proportions the object has.
+- **One subject, big and recognisable.** It fills about two thirds of the frame, centred, with nothing cut off. A 3D object is turned so its form shows, never edge on.
+- **Reads small.** One main colour, one accent, fat strokes (a 2 px line disappears), two words of text at most.
+
+With the app open, frame it on purpose: `module_thumbnail({ moduleId, at, props })` (`references/studio.md`).
+
 ## Traps
 
 - **Draw with `ctx.draw(g)`,** or `Paint.draw(ctx, state, g)`. Returning a `Graphics2D` from `render` draws nothing; `check` warns that the render "never draws".
