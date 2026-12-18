@@ -121,11 +121,11 @@ The fills name theme colours (`surface`, `ink`, `primary`), so the gauge follows
 
 ## Its picture
 
-In the app a component has a card about 100 pixels across, with its name over the foot. Until someone frames it, the app draws that picture from the component's defaults and its first commands, so make those show it well:
+In the app a component has a card about 100 pixels across, with its name below. The card shows the middle of the picture, five wide by four high. Until someone frames it, the app draws that picture from the component's defaults and its first commands, so make those show it well:
 
 - **Defaults that look finished.** A gauge rests at a real level, not 0. A list holds three plausible rows, not none. The size comes from `defaults` (`width`, `height`), in the proportions the object has.
-- **One subject, big and recognisable.** It fills about two thirds of the frame, centred, with nothing cut off. A 3D object is turned so its form shows, never edge on.
-- **Reads small.** One main colour, one accent, fat strokes (a 2 px line disappears), two words of text at most.
+- **One subject, big and recognisable.** It fills about two thirds of the frame, centred, with nothing cut off at the top or the bottom. A 3D object is turned so its form shows, never edge on.
+- **A flat poster.** Big plain shapes, one main colour and one part picked out in an accent. No glow, gradient or fine detail; fat strokes (a 2 px line disappears), two words of text at most.
 
 With the app open, frame it on purpose: `module_thumbnail({ moduleId, at, props })` (`references/studio.md`).
 
