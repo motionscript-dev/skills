@@ -190,6 +190,11 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
 
 **Code:** the `code` node shows highlighted source. Read its fields and commands with `nodes code --json`.
 
+- In a code demo set `"showLineNumbers": true`, so the narration can say "line 3".
+- Point with `spotlight`, not a band. `"lines": [3, 4]` (counted from 1, any order) keeps those lines bright and dims the rest to `dim`. `"text": "user.name"` keeps every occurrence of that text bright, only inside `lines` when both are given. `clearSpotlight` brings everything back. A spotlight that names nothing in the listing changes nothing and prints a warning.
+- `highlight` lays a band behind `lines` (`fill`, `cornerRadius`); the next one slides to its new lines and `clearHighlight` fades it. Use it to track the line that runs, after a spotlight has made the point, never instead of one.
+- `remove` and `replace` still take a `target` range: `{ "startLine": 2, "startCol": 1, "endLine": 2, "endCol": 999 }`.
+
 ## A complete example: a three-second title card
 
 ```json
