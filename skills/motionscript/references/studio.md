@@ -82,6 +82,13 @@ The library tools author **modules**, which are custom node types in the person'
 - **Save as soon as it builds.** An unsaved module (an id starting `draft-`) lives only in the app window that made it. It is gone if that window reloads or closes, and a call naming it then says so. Call `module_save` right after the first `ready` build, then keep editing the saved module.
 - **Write the source in one call.** Pass the whole file in `source`. Don't send it through a script that starts a new connection per call.
 
+The scene tools also save the person's other reusable Library items, each as a workspace row the Library shows at once. Make one only when the person asks for a reusable one, or the same look recurs through their piece.
+
+- **`library_list`** with a `shelf` (`shader`, `effect`, `brush`, `scene3d`, `path`, `easing` or `grade`) lists what is there, with ids; `source: true` adds each item's content. Listing `grade` also lists every adjustment type with its fields and ranges.
+- **`shader_create`** saves a WGSL program for one `scope` (`fill`, `effect`, `brush`, or a 3D scene's `surface`, `sky`, `air` or `post`). It is checked against the app's renderer first, and a program that doesn't validate is refused with the line and column: fix it and call again.
+- **`grade_save`**, **`brush_save`**, **`path_save`** and **`easing_save`** save a colour grade (adjustments in order, only the values that differ from the defaults), a stroke's look without its colour, an SVG path in any coordinates (fitted to its box) and a curve from `{x: 0, y: 0}` to `{x: 1, y: 1}`.
+- Each takes an `id` from `library_list` to replace one of the person's own instead of adding another.
+
 ## The folder route: build here, then open
 
 Use this when the app is not running or not installed, when the person wants an mp4 rendered here, or when they ask for the files.
