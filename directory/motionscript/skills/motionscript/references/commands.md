@@ -1,0 +1,94 @@
+# The motionscript CLI
+
+Run every command as SKILL.md says ("Running the CLI"), from the project folder, with `--json`. Stdout is then one JSON value, and progress and warnings go to stderr. Every command also takes `--cwd <dir>`, to work on another folder. Relative paths in arguments are read against that folder.
+
+Read the JSON, not only the exit code: a `check` with warnings succeeds, and the warnings still matter.
+
+| Command | Does |
+| --- | --- |
+| `doctor [--verbose]` | Checks Node, the GPU adapter, ffmpeg and ffprobe with their encoders, and on Linux PipeWire. Reports the project's mode and the editors registered on this machine. With `--json` it is a summary: versions, each problem with its `fix`, and the editors (`id`, `installed`, `running`, `ready`, and the `workspace` open in each). `--verbose` gives every probe in full. |
+| `init [dir] [--size 1920x1080\|short\|square] [--fps 30] [--name "Title"] [--theme <id\|auto\|path>] [--tag <t>] [--code]` | Writes `video.json` (a one-track project with `formatVersion`), `public/` and `.gitignore`. `--theme` starts it in a theme from the library or a `.theme.json` path: compiled colours and text variants into `theme`, a `themeSource` reference, `THEME.md` with every usage note, and its fonts fetched into `public/fonts/` (bundled faces stand in offline, listed under `fallbacks`). `auto` picks the least recently used theme, among those tagged `--tag` if given. `--code` also writes `package.json` pinned to this CLI's version and `src/project.ts`, and runs `npm install` (see Project modes). |
+| `init --component "<Name>"` | Starts `components/<slug>/node.tsx` in the project: a key, one state, one named command and a render. Replies `{ component: { slug, key, file } }`. |
+| `nodes [type] [--all]` | Lists every node type the project can use, with its commands and its `origin` (`"components/<slug>"` for the project's own). With a type, lists the props (kind and default) and commands that type adds to its `base` (`node2d`, `node3d` or `audio`). `nodes base` lists the shared ones once: position, size, scale, rotation, opacity, pivot, effects, layout, and `moveTo`, `fadeTo`, `scaleTo` and the rest. `--all` lists everything for one type. |
+| `check [file] [--no-layout]` | Validates the document against the node registry, and compiles and lints `components/`. Also reports missing `public/` files, undeclared fonts, italic text with no italic face, `path` data written in pixels, a `moveTo` path in unit-box units, an alignment that isn't one of the nine, hex colours in a themed document, map nodes with no map data, and `to`/`set` commands. Then it checks where nodes land once each command settles: off the frame, too near the edge, text on text, text spilling out of its box (`references/review.md`). Each issue is `{ severity, path, message, fix }`, where `path` points into the JSON or names a component file. |
+| `still [file] --at <list> [--out out/stills] [--scale 0.5]` | Validates, then renders one PNG per moment and prints the paths. |
+| `still [file] --theme a,b,c [--at mid]` | Renders the same frame under each theme (ids or paths) into `out/theme-frames/<id>.png`, to pick a look (`references/themes.md`). |
+| `filmstrip [file] [--every 0.5] [--from 2s] [--to 6s] [--scale 0.2] [--cols 4] [--out out/filmstrip]` | Contact sheets of the timeline: a frame every `--every` seconds, each track's first and last frame and each command's settled frame, labelled with frame and time, six rows to a sheet. `--json` replies `{ sheets: [{ file, cells: [{ frame, time, track, reason, x, y, w, h }] }], fps, totalFrames }`. |
+| `themes [id] [--tag <t>]` | The theme library: `{ themes: [{ id, name, description, tags, colors, fonts, entrance, lastUsed }] }`. With an id, the whole theme file: colours with usage, fonts, text styles, roles, motion, `avoid`, rules and guide. |
+| `render [file] [--out out/<name>.mp4] [--codec] [--quality high\|standard] [--scale]` | Validates, then renders the video. Needs ffmpeg. |
+| `fonts` | Lists the font faces a render can use (`{ faces }`): the bundled ones and those in `public/fonts/`, each with its family, weight and slant. |
+| `fonts add "<Family>"…` | Downloads a Google Fonts family, every weight and italic it has, into `public/fonts/` and replies `{ publicDir, added }`. Google Fonts families are open licensed, most under the SIL OFL. |
+| `editors` | Lists registered editors: whether each is running, and when it is, its `/status` (`ready`, `workspace` as `{ id, name }`, `project`, `features`). |
+| `open [file] [--workspace <name\|id\|folder>] [--into <projectId>] [--new]` | Hands a project folder to the editor (the folder route; with the app running and `ready`, work in it live instead). The first time it imports a new project and records it in `.motionscript/editor.json`; later it updates that project in place. Replies `{ projectId, name, updated }`. `--workspace` imports only into an editor with that workspace open. `--into` updates the project it names (its `projectId` or `documentId` from `project_list`), `--new` imports a copy. It never imports a copy on its own: see "`open` refusals". If an editor is installed but not running, it launches it and waits up to 60 s. |
+| `pull [file] [--project <projectId>]` | Writes the project open in the editor back to the document, with the media it uses in `public/`, and replies `{ projectId, name, files, missingFonts, backup }`. Refuses unless the open project is the linked one or `--project`. The file it replaced is kept in `.motionscript/<name>.before-pull.json`. |
+
+`file` defaults to `video.json` in the project folder.
+
+## `--at`: which frames `still` draws
+
+A comma-separated list:
+
+- `first`, `mid` and `last` (with no `--at`, `still` draws all three).
+- A time: `2.5s` or `2.5`.
+- A **whole number, which is a frame index**: `--at 3` is frame 3, not 3 seconds. Always write seconds with `s`.
+
+Pick the moments that matter: the first frame, each beat once its move has landed, and the last frame. Read every PNG it printed before you say it looks right.
+
+## `render`
+
+- **Output:** `mp4` (H.264 + AAC) by default. `--codec` picks another codec the container and the local ffmpeg can hold: `avc`, `hevc`, `av1` or `vp9`.
+- **Quality:** `--quality high` raises the bitrate.
+- **Draft:** `--scale 0.5` is a quick half-size preview.
+- **Hardware:** frames are drawn at twice the output size and averaged down, and the machine's hardware encoder is used where it works.
+- **Time:** a render takes a while. Tell the person it started, and report the output path when it ends.
+
+## `open` refusals
+
+A refusal imports nothing. Its JSON is `{ error: { code, message, fix, … } }`:
+
+| `error.code` | Means | Then |
+| --- | --- | --- |
+| `NOT_LINKED` | The folder is linked to no project, and the editor already has some named like it. `candidates` lists each `id`, `name`, `kind` and `updatedAt`. | Ask the person which one this is, then `open --into <id>`, or `open --new` for a separate copy. |
+| `LINK_GONE` | The linked project (`projectId`) is not in the editor's open workspace: deleted, or another workspace is open. | Tell the person, then open that workspace, `--into` another project, or `--new` on their say. |
+| `NOT_READY` | The editor runs but nobody is signed in or no workspace is open. | Ask the person to do that, then `open` again. |
+| `WRONG_WORKSPACE` | With `--workspace`: the editor has another workspace open (`workspace`). Nothing was imported. | Ask the person to open the right workspace, then `open` again. |
+| `NO_EDITOR` | No editor is installed. | Stay headless. |
+
+## Project modes
+
+- **Document mode (the default):** a folder with `video.json`, `public/` and, optionally, `components/`. The CLI's own engine renders it with every built-in node, the chart, code, math and geography kits, and the project's components, which it compiles on every command (cached in `.motionscript/cache/`). Nothing is installed in the folder.
+- **Code mode:** the folder's `package.json` depends on `@motionscript/server`, and `src/project.ts` exports the project's own nodes. The CLI then loads the engine and that entry from the project's `node_modules` and warns when the versions differ from its own. A code-mode project doesn't read `components/`: its node types are the ones `src/project.ts` exports. Use it only when the person wants a TypeScript package.
+
+## Typical session (the folder route)
+
+In SKILL.md's short form: type each command out in full.
+
+```bash
+motionscript doctor --json
+# for the app: ask which workspace, have it open there (doctor's editors[].workspace), then build
+motionscript init hello --name "Hello" --theme auto --json
+cd hello
+motionscript init --component "Lighthouse" --json
+# draw components/lighthouse/node.tsx
+motionscript nodes lighthouse --json
+# write video.json
+motionscript check --json
+motionscript filmstrip --json
+# REVIEW.md, fix the worst three, look again
+motionscript still --at 2.5s --scale 1 --json
+motionscript render --json        # when asked or approved
+motionscript open --workspace "Channel" --json   # when the route says so
+# later rounds, after the person edited in the app:
+motionscript pull --json          # app edits back into video.json
+# edit, check, still, then
+motionscript open --json          # updates the same project
+```
+
+## A scratch project
+
+For your own visuals and experiments (SKILL.md, "Scratch projects"), init the folder by absolute path and name it with `--cwd` on every command:
+
+```bash
+motionscript init "<home>/.motionscript/scratch/hero" --size 1600x900 --fps 30 --name "Hero" --json
+motionscript still --at 2s --scale 1 --cwd "<home>/.motionscript/scratch/hero" --json
+```

@@ -46,7 +46,8 @@ skills/motionscript/
   references/            the brief, styles, components, review, the video document, the CLI, craft, motion, the app, visuals, troubleshooting
   references/custom-node/  a copy of the engine's custom node docs (packages/docs/content/custom-node), refreshed by hand
   scripts/cli.mjs        the launcher every command goes through
-test/                    launcher, eval and reference tests (node --test; set MOTIONSCRIPT_CLI_BIN to check the references against a CLI build)
+directory/motionscript/  the Markdown-only copy for Anthropic's plugin directory, built by scripts/build-directory.mjs
+test/                    launcher, eval, directory and reference tests (node --test; set MOTIONSCRIPT_CLI_BIN to check the references against a CLI build)
 ```
 
 ### The launcher
@@ -71,7 +72,23 @@ node --test
 claude plugin validate .
 ```
 
-The plugin's version equals the `@motionscript/cli` release it pins; bump both together. A change to the rules in `SKILL.md` or `references/craft.md` should match the rules the Motionscript app's own assistant follows.
+The plugin's version equals the `@motionscript/cli` release it pins; bump both together.
+
+### The plugin directory copy
+
+Anthropic's plugin directory refuses scripts and local MCP servers from organizations that are not Verified. `directory/motionscript` is the copy for it: the same skill in Markdown only, without the launcher and the app relays. Claude runs the pinned CLI with `npx` directly, and the person connects the app's tools from its Settings → Agents. Submit it with the **Plugin path** `directory/motionscript`.
+
+After any change to the skill, the manifest, the icon or the licence, rebuild it (a test fails when it is out of date):
+
+```bash
+node scripts/build-directory.mjs
+```
+
+Only `directory/motionscript/README.md` is written by hand. Text that differs from the skill is listed in the script.
+
+### Rules shared with the app
+
+A change to the rules in `SKILL.md` or `references/craft.md` should match the rules the Motionscript app's own assistant follows.
 
 ## Licence
 
