@@ -52,7 +52,7 @@ Nodes are flat rows, not a nested tree:
 - `startAt`/`endAt` (seconds on the clip) is when a node is on screen. Absent means the whole clip. This is a field of the node, not a command. A child never outlives its parent. `commands` is required in a composition, `[]` when nothing moves.
 - `key` is optional. It is the name an expression reads the node by (`"=[title.x]"`), unique in the clip.
 
-**Coordinates.** `x`/`y` are logical pixels from the **parent's centre, y up**: `y: -300` is below the middle. A node is placed by its centre. Inside a coordinate system (`axes2d`, `numberPlane`, `numberLine`, `polarPlane`, `axes3d`), a child's `x`/`y`(/`z`) are graph units.
+**Coordinates.** `x`/`y` are logical pixels from the **parent's centre, y up**: `y: -300` is below the middle. A node is placed by its centre, unless it sets `transformOrigin` (`"topLeft"`, `"centerLeft"`, …): then `x`/`y` place that point, and the node grows away from it. Inside a coordinate system (`axes2d`, `numberPlane`, `numberLine`, `polarPlane`, `axes3d`), a child's `x`/`y`(/`z`) are graph units.
 
 **Size.** `width`/`height` take a number, `"fill"` (the parent's content box) or `"hug"` (the content). Text hugs by default. `fontSize: "autofit"` fits text to its box.
 
@@ -61,7 +61,14 @@ Nodes are flat rows, not a nested tree:
 - `flow` is `freeform` (the default, everything centred) or `horizontal`/`vertical`.
 - `gap`, `padding` and `align` (`{ "x": -1..1, "y": -1..1 }`) shape the layout.
 - `cornerRadius` rounds a rect.
-- Children of a flow parent are placed by the flow. Animate the parent's `layoutTo` or a child's own size.
+- Children of a flow parent are placed by the flow. Animate the parent's `layoutTo` or a child's own size. A child's own `x`/`y` is an offset from its place, so an entrance can still move it.
+
+**Text that can change.** Lines get reworded and translated, often a third longer. Lay them out so nothing else has to move by hand:
+
+- Set `transformOrigin` to the side that must stay: `"topLeft"` for a heading, `"bottomLeft"` for a line that stands on something.
+- Put lines that follow each other in one `rect` with `"flow": "vertical"`, a `gap`, a `width`, `"height": "hug"` and `"align": "topLeft"`, each line `"width": "fill", "wrap": true`. Never give each line a `y` of its own.
+- A box around text hugs it, with `padding`: a button, a chip, a card.
+- Break a line by hand only where the pause is meant. A headline that must stay one line takes `"fontSize": "autofit"` and the box it may fill.
 
 ## Paint
 
