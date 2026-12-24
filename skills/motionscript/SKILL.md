@@ -57,7 +57,7 @@ With this plugin, the scene tools are named `mcp__plugin_motionscript_motionscri
 
 ## Live loop: in the app
 
-1. **Brief.** As in the folder loop below, but in your reply when there is no folder (`references/brief.md`). While the design is empty, `project_get` lists the built-in `themes`. Once a design is open, call `theme_get` and build in its theme: follow each colour's and text style's usage note, name colours and text styles, and run `theme_check` before you finish.
+1. **Brief.** As in the folder loop below, but in your reply when there is no folder (`references/brief.md`). While the design is empty, `project_get` lists the built-in `themes`. Once a design is open, call `theme_get` and build in its theme: read its guide, look at a plate or two with `theme_plate` and start from the closest, give every shape, stage and solid one of its styles by `variant`, name colours and text styles, and run `theme_check` before you finish (`references/themes.md`).
 2. **Design.** `project_get` says what is open. Find an existing design with `project_list`, then `project_open`; a design that is not on screen loads in a hidden window and the person's screen does not change, so work on it without asking to switch. Only when nothing matches, make one with `project_create({ kind, name, size? })`. A new video has no scenes: start with `scene_create`.
 3. **Vocabulary.** `node_types` lists the types and their commands. Never guess a prop or command name.
 4. **One scene at a time:** `scene_checkout` (a scene from `scene_create` is yours already), build it, read its `filmstrip` and fix what it shows, then `scene_checkin`, which sets the scene's card to the moment its picture is complete. Then the next scene.
@@ -68,13 +68,13 @@ Decks, drawings, checkouts and the person's edits: `references/studio.md`, "Live
 ## Folder loop
 
 1. **Brief.** For a new piece, write `BRIEF.md` first: the idea, the look, the hero objects and the shots (`references/brief.md`).
-2. **Start in a theme.** Run `motionscript init <dir> --name "<Title>" --theme <id|auto|path> --json`. Add `--size 1080x1920` for a short, and `--fps 30` unless asked otherwise. It writes `video.json` with the theme's colours and text variants, `THEME.md` (read it first), `public/` with its fonts, and `.gitignore`.
-   - **With the person here,** render 2–3 different themes of the opening frame with `still --theme a,b,c` and let them pick (`references/themes.md`).
-   - **With nobody to ask,** use `--theme auto`, which picks a theme not used recently.
+2. **Start in a theme.** Run `motionscript init <dir> --name "<Title>" --theme <id|auto|path> --json`. Add `--size 1080x1920` for a short, and `--fps 30` unless asked otherwise. It writes `video.json` with the theme compiled in, `THEME.md` (read it first), `themes/<id>/` with its picture sheet and finished scenes, `public/` with its fonts, and `.gitignore`. Look at the sheet: every scene you make should pass for one of those.
+   - **With the person here,** show the picture sheets of 2–3 themes that suit the subject (`themes --json` gives each one's `sheet`) and let them pick (`references/themes.md`).
+   - **With nobody to ask,** look at the sheets and choose the one that suits the subject, or use `--theme auto` for one not used recently.
    - **For an existing project,** read `video.json` first, plus `components/` and `src/` if it has them (Safety). If the folder has `.motionscript/editor.json`, it is linked to a project in the app: read "Keeping a folder and the app in step" in `references/studio.md` before changing it.
 3. **Components for the hero objects.** For each object in the brief's cast that no built-in or kit node already is, and that moves or changes, run `motionscript init --component "<Name>" --json` and draw it in `components/<slug>/` (`references/components.md`). Nothing is installed; the CLI compiles them.
 4. **Vocabulary.** `motionscript nodes --json` lists the node types, your components included, and their commands. Before you use a type, run `motionscript nodes <type> --json` for its fields, defaults and commands. Never guess a prop or command name.
-5. **Write `video.json`.** The format and a full example are in `references/document.md`. Name theme colours and text variants, not hex values and font sizes. Media and fonts go in `public/`. `motionscript fonts add "<Family>" --json` downloads a Google Fonts family, italics included.
+5. **Write `video.json`.** The format and a full example are in `references/document.md`. Copy the closest plate's nodes and commands to start each shot. Give shapes, charts, stages and solids a style by `variant`, and name theme colours and text variants, not hex values, corners, line weights or materials. Media and fonts go in `public/`. `motionscript fonts add "<Family>" --json` downloads a Google Fonts family, italics included.
 6. **Check.** Run `motionscript check --json` and apply each issue's `fix`, layout warnings included. Repeat until it reports nothing you haven't decided to keep.
 7. **Review the motion.** Run `motionscript check --motion --json && motionscript filmstrip --json` and read every sheet. Write `REVIEW.md` with frame numbers, fix the worst three problems, and look again, at most three rounds (`references/review.md`). Use `still --at <time> --scale 1` for fine detail.
 8. **Render.** Run `motionscript render --json` only when the person asked for the file or approved the frames. It writes `out/<name>.mp4`. Say where the file is.
@@ -113,7 +113,7 @@ The full craft rules and timing arithmetic are in `references/craft.md`.
 | `video.json`: tracks, nodes, commands, easing, variables, theme, assets, fonts, paths, 3D, the kits' parts | `references/document.md` |
 | Every CLI command, its flags and its JSON | `references/commands.md` |
 | Writing `BRIEF.md`: the idea, the look, the hero objects, the shots, and the defaults to avoid | `references/brief.md` |
-| The theme library: picking a theme, theme frames, `THEME.md`, theme colours and text variants | `references/themes.md` |
+| Themes: choosing by the picture sheet, copying a plate, styles, finishes, colours and text by name, a theme of your own | `references/themes.md` |
 | Writing a component: when, the design rules, a worked example, traps, and the drawing API | `references/components.md` |
 | Reviewing the motion: layout warnings, the filmstrip, `REVIEW.md` | `references/review.md` |
 | Timing, layout, text, safe area and format rules for a video, a short or a deck | `references/craft.md` |

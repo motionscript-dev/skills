@@ -8,10 +8,9 @@ Skip it only for a change to an existing project; then read the project's `BRIEF
 
 1. **The idea in one line,** beyond the literal request: a metaphor, a through-line or a payoff. "Global EV sales" is a topic; "the bars become cars, and one in five lights up" is an idea.
 2. **Format:** where it is watched, the size, the length, and with or without narration (`craft.md`).
-3. **The look:**
-   - a palette of 3–4 colours, one dominant, one sharp accent, as theme colours;
-   - one display face and one text face (`fonts add`);
-   - one visual motif that recurs (a grid, a hand-drawn line, a halftone, a cut-paper edge, a single colour block);
+3. **The look:** the theme, by name, after looking at its picture sheet (`themes.md`). It brings the palette, the faces, the way surfaces are drawn, the 3D and the motion. Then what this piece adds:
+   - which plate each shot starts from;
+   - one visual motif that recurs, from the theme's own ornament or in its hand;
    - a composition habit: where the hero sits, how much of the frame is empty, whether text is set large and off-centre or small and anchored.
 
    **Name the two most obvious looks for this subject** and choose something else. A meditation app is not automatically pale blue and lavender; an energy explainer is not automatically dark with a glowing green.
@@ -32,11 +31,12 @@ Never land on these unless the person asks for them:
 - every element entering the same way;
 - a flat colour wipe or a fade through black between scenes;
 - icons faked from a circle and a letter;
+- a theme's plate with only the words changed;
 - the same layout as the last piece you made: if you made one recently, change where the hero sits.
 
 ## When the person is here
 
-Before building the whole piece, show them the look. Make 2–3 stills of the opening frame in clearly different looks (different palettes, faces and compositions, not three shades of one idea), show them side by side, and wait for a pick. Build in the chosen look. When nobody can answer (an automated run, or the person said to go ahead), choose one yourself and say which in your last message.
+Before building the whole piece, show them the look. Show the picture sheets of the 2–3 themes that suit the subject, side by side, and wait for a pick. Build in the chosen look. When nobody can answer (an automated run, or the person said to go ahead), choose one yourself and say which in your last message.
 
 ## Example
 
@@ -45,8 +45,8 @@ Before building the whole piece, show them the look. Make 2–3 stills of the op
 
 **Idea:** a heat pump is a fridge run backwards: the house is the cold box's outside.
 **Format:** 1920×1080, 40 s, narrated, YouTube.
-**Look:** bg #1d3b53 slate, ink #f6f1e7, warm #ff8a3d, cold #7fd1e8. Display: Archivo Black; text: Archivo.
-Motif: a single refrigerant line that runs through every scene. Hero right of centre, text top-left, a third of the frame empty.
+**Look:** theme `drafting-table`. Shots 1 and 2 start from its `object` plate, shot 3 from `diagram`.
+Motif: a single refrigerant line that runs through every scene, in the accent. Hero right of centre, text top-left, a third of the frame empty.
 Avoid: dark navy with glowing blue; cream paper with orange.
 **Cast:**
 - heatPump (component): outdoor unit, fan spins with `run`, frost builds with `frost`.
