@@ -44,6 +44,9 @@ For each shot in the brief, open the plate nearest to it and start from its node
 
 - A plate is a whole document. It names its theme and does not carry it, so copy its `tracks`, or the nodes and commands inside them, into your `video.json`.
 - Keep what makes the look: the frame, the ground, the ornament, the way a title sits. Those are the theme.
+- A path that begins `M -0.5 -0.5 L -0.5 -0.5` and ends `M 0.5 0.5 L 0.5 0.5` has two empty strokes that hold its box to the whole frame. Keep them when you change what is between.
+- A plate's note under the title shows how small type is set. The rule about one short sentence (`craft.md`) still holds: keep a note only where the picture cannot be read without it.
+- Copy a long path (a rosette, a coast) with a script, not by hand.
 - Change what makes the piece: where the hero is, how large, what is empty. Five scenes with the plate's layout look like five copies.
 - `motionscript themes <id> --plate <plate>` prints one without a project.
 
@@ -65,8 +68,8 @@ For each shot in the brief, open the plate nearest to it and start from its node
 - **Colours by name:** `"fill": "primary"`, `"accent/50"`, never a hex. Follow each colour's usage note: an accent goes on one thing at a time.
 - **Text by variant:** `title`, `heading`, `body`, `label`, `figure`.
 - **A finish** is how a surface is drawn. Styles carry it already. Set `"finish": "<name>"` only on something a style does not reach, such as a shape inside your own component.
-- **Your own components** take the look too. Give the drawing `Paint.state`, whose `finish` the style fills in, and default its fills to theme colours (`components.md`).
-- **Motion:** use the entrance, stagger and eases under Motion in `THEME.md`, and move the way the guide says: chalk is drawn on, an engraving rules itself, a print slides.
+- **Your own components** take the look too, and default their fills to theme colours (`components.md`). In 2D give the drawing `Paint.state`, whose `finish` the style fills in. In 3D put `finish: Types.finish()` in the state and hand it to every mesh beside the fill: `fill: () => state.fill, finish: () => state.finish`. `init --component "<Name>" --3d` starts one that does.
+- **Motion: the theme's pace wins** over the times and the overshoot in `motion.md`. Use the entrance, stagger and eases under Motion in `THEME.md`, and move the way the guide says: chalk is drawn on, an engraving rules itself, a print slides.
 
 ## 5. Check it
 
@@ -75,13 +78,13 @@ motionscript check --json
 motionscript still --at first,mid,last --json
 ```
 
-`check` warns when a node has no style, sets its own corners, lines, finish or material, uses a colour or font from outside, or crowds the accent. Every warning has a fix; aim for none. Then **put your stills beside the sheet**: a scene that would look out of place on it is not finished.
+`check` warns when a node has no style, sets its own corners, lines, finish or material, uses a colour or font from outside, or crowds the accent. Every warning has a fix; aim for none. Fine lines and dots turn to blotches in a small picture: give `filmstrip` a `--scale` of 0.4 for a theme with a finish, and judge the texture from a full-size `still`. Then **put your stills beside the sheet**: a scene that would look out of place on it is not finished.
 
 ## A theme of your own
 
 When the person describes a style none of the six has, or wants a finished video's look again, write `themes/<id>.theme.json` in the project:
 
 - `"extends": "<closest theme>"`, then only what differs: `colors`, `text`, `fonts`, `finishes`, `styles`, `motion`, `avoid`, `rules`, and a `guide` that says what makes it this look, how to compose and what not to do.
-- A finish is a WGSL function, `fn finish(f: Finish) -> vec4f`, kept in a file the theme names with `file`. It draws flat shapes and solids alike. It reads the colour, the light and where it is on the object; the engine's docs list the fields (Attributes, Finishes).
+- A finish is a WGSL function, `fn finish(f: Finish) -> vec4f`, kept in a file the theme names with `file`. It draws flat shapes and solids alike. It reads the colour, the light and where it is on the object; `custom-node/finishes.mdx` lists the fields and helpers.
 - Put two or three finished scenes in `themes/<id>/<plate>.json` and list them under `plates`.
 - Run `motionscript themes sheet themes/<id>.theme.json`, read the picture, and correct the theme until every cell looks like the same hand made it. Then `init --theme` the video from it.

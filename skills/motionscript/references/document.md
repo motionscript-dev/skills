@@ -49,7 +49,7 @@ Nodes are flat rows, not a nested tree:
 - `parentId` names a parent's `id`. `null` puts a row under the root.
 - `layerOrder` orders siblings: higher paints in front, and it also sets the order inside a `flow` parent.
 - `props` is **sparse**: write only what differs from the type's default (`nodes <type> --json` lists them).
-- `startAt`/`endAt` (seconds on the clip) is when a node is on screen. Absent means the whole clip. This is a field of the node, not a command. A child never outlives its parent.
+- `startAt`/`endAt` (seconds on the clip) is when a node is on screen. Absent means the whole clip. This is a field of the node, not a command. A child never outlives its parent. `commands` is required in a composition, `[]` when nothing moves.
 - `key` is optional. It is the name an expression reads the node by (`"=[title.x]"`), unique in the clip.
 
 **Coordinates.** `x`/`y` are logical pixels from the **parent's centre, y up**: `y: -300` is below the middle. A node is placed by its centre. Inside a coordinate system (`axes2d`, `numberPlane`, `numberLine`, `polarPlane`, `axes3d`), a child's `x`/`y`(/`z`) are graph units.
