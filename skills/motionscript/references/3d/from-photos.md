@@ -1,8 +1,13 @@
 # A 3D model from photos
 
-The camera first, then a rough model, then `compare` says what is wrong, then the surface. Never fit a model by eye: a wrong camera looks just like a wrong model.
+The camera first, then a rough model, then `compare` says what is wrong, then `wrap` lays the photos on it. Never fit a model by eye: a wrong camera looks just like a wrong model.
 
-Read one modeling chapter too (`modeling.md` for made things, `sculpting.md` for grown ones); `materials.md` and `light.md` when the form stands.
+**Choose how to build it:**
+
+- **Made things**, with flat faces and round parts (a house, a chair, a camera): solids, `modeling.md`.
+- **A likeness or a grown thing** (a statue, a face, an animal, a stump): `sculpting.md`.
+
+<!-- STEP C4: a command that measures the form from photos and writes a .glb. A likeness then starts from that form, as the base of the sculpture: change the line above. -->
 
 ## 1. Look, and write down what is true
 
@@ -52,7 +57,7 @@ Mark 8 to 17 spots, near and far, high and low, **at least 6 in every photo**, e
 3. "The view is within": under 2 degrees is fine for a soft form, under 1 for a building.
 4. "What would help most". Then solve again.
 
-The places it prints are your measurements; it also says where a photo has a spot you didn't mark. **What only one photo shows** (how thick a post is, how wide a leg, a window) you mark in `places` and read off with `measure`. Neither moves the cameras. Add them to the points file:
+The places it prints are your measurements. **What only one photo shows** (how thick a post is, how wide a leg, a window) you mark in `places` and read off with `measure`. Neither moves the cameras. Add them to the points file:
 
 ```json fragment
 "places": [
@@ -78,7 +83,7 @@ The places it prints are your measurements; it also says where a photo has a spo
 ```
 
 - `rough` is 20 to 60 points round the subject, each within about 10 pixels of its edge, and one more line for each hole you can see through. Lines are lists in a list: three brackets. `camera points.json` moves them to the edge and writes them as the `outline`.
-- `hidden` is a box `[x, y, w, h]` or a closed line round each thing in front: a bush, a bench, grass over a foot. Nothing is judged there. Trace on across it.
+- `hidden` is a box `[x, y, w, h]` or a closed line round **everything** in front: a bush, a bench, a post, grass over a foot. Nothing is judged there, and `wrap` takes no colour from there. Keep it close to the thing. Trace on across it.
 - **Look once:** `motionscript camera points.json --photo p1 --out look/p1.png`. It prints the spots it isn't sure of as `--region "…"`: look at those, put points of the line on the edge there, solve again. It loses the edge where subject and ground have one colour.
 
 ## 5. Rough model, then compare
@@ -104,7 +109,21 @@ Expect 95% at first and 97 to 99% at the end for things with corners, 84 to 92% 
 
 Stop when two rounds together bring less than 1 point. The list never runs dry. Then:
 
-- Details no outline shows: folds, panels, rings, nails. Compare them by eye, the photo beside a `still` from the same side.
+- Details no outline shows: folds, panels, rings, nails. `motionscript compare --camera points.camera.json --photo p2 --region 560,150,480,480 --out look/head` puts that part of the photo beside the model, enlarged.
 - `motionscript review --component <key>` shows six sides in clay, also those no photo showed.
 - **What no photo shows stays plain**: no mirrored windows or marks. Say what you guessed.
-- **Now leave the form and work on the surface**: `materials.md`, then `light.md`. The overlap says nothing about how real it looks. A model at 97% with a bare `fill` is a plastic toy.
+
+**A face is not in the outline.** A statue at 96% can have another person's face, and people look there first. As soon as the masses stand, look at the head alone with `--region`, from the front and the side, and after each change to it. Give it as many rounds as all the rest ("The face" in `sculpting.md`).
+
+## 7. Lay the photos on
+
+When `compare` no longer rises: `motionscript wrap --component stump --camera points.camera.json --out look/wrap.png`. Paste the lines it prints in place of the material, and import `Mat` from the SDK. No shader or baking script of your own.
+
+- **For stone, bark, skin, rust, worn plaster, cloth.** Flat paint, glass and polished metal keep materials of your own: a painted house got worse from its photos. `--only bark` or `--skip window,door` names the parts.
+- Every photo needs its `outline` or `mask`, and `hidden` for all that stands in front.
+- **Look at the sheet.** Pink is made up. A bench on the wall is a missing `hidden`, a patch where it stood one that is too large. A colour on its neighbour is a part that is off: mend the form, or skip the part.
+- **More than half made up?** Say so, and ask for a photo of that side.
+- Hard shadows stay in the colour. Blotchy: try `--light 1` (take out all the light it can) and `--light 0` (none). Too dark or too pale: `brightness: 1.2` in `Mat.wrapped`.
+- After a larger change of form run it again.
+
+What isn't wrapped: `materials.md`. A model at 97% with a bare `fill` is a plastic toy. Then `light.md`.

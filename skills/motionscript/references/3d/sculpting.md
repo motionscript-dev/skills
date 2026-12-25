@@ -10,7 +10,7 @@
 - **`tube` is the form you need most.** One `radius` for each point, and it reaches past its end points by that radius. Flat things (ears, fins, flippers) add `thickness`, half of it like `radius`, and `facing`, the way the flat side looks.
 - `onto: "front"` (or `right`, `back`, `top`…) drops an edit on the surface from that side. The number along that direction is then the distance off the surface: **give 0**. Keep its points inside the outline, or that edit is left out, and told. When something else stands in front, name the form it belongs on: `of: "trunk"`.
 - `smooth` over a large place is slow: the triangles get larger, or the last one is left out. Use a wider `blend` instead.
-- Leave `detail` out until the form is right. Then try a third of what it picked; the message names a size that fits.
+- Leave `detail` out until the form is right, then try a third of what it picked.
 
 ## Animal
 
@@ -33,7 +33,6 @@ const seal = Solid.sculpt({
 
 - Legs are not columns: wide at the shoulder, narrow above the foot, the hind leg bent. Their lower half stands under the body, not beside it.
 - A bulge where a leg starts: start it deeper inside, or smaller. A root or a flared foot is two tubes, a ridge and one below it along the ground, or it stands on air.
-- An ear or a fin of the right size in one photo and the wrong one in the next has a wrong `facing`.
 - Eyes sit in a hollow under a brow, or they look glued on.
 - Rings and folds: `crease`s in a loop over a list of heights, unevenly spaced, 1 to 2 mm deep on a metre, and only half round.
 
@@ -44,10 +43,34 @@ A standing adult is 7 to 7.5 heads high; the hips are at half. Skull to chin is 
 1. **Weight on one leg.** That hip goes up, the shoulder above it down, the head turns a little. This, more than detail, makes a figure out of a doll.
 2. Masses: ribcage, a `tube` across the shoulders, pelvis, legs. For a robe one `lathe` with `scale: [1, 1, 0.8]`, and the free knee pushing through it.
 3. **Cloth before arms.** A fold is two edits: an `inflate` along a line of points, and a `crease` beside it. Folds hang from where the cloth is held, and are of uneven width. Lay them on the front and the back; near the outline of a side they tear.
-4. The head is a `group` with its own `edits`, made at the origin, then placed and turned: skull, face in front and below, sockets pressed in, nose a `tube`, eyes and lips `onto: "front"`, hair a larger sphere set back.
+4. The head is a `group` with its own `edits`, made at the origin, then placed and turned: skull, face in front and below, jaw, chin, then the face; hair a larger sphere set back, or locks (`solids.mdx`, "Sculpting").
 5. A closed or half-hidden hand is one egg and a `crease` or two.
 
+### The face
+
 Faces come out as statues, not as people: say so before you start.
+
+**Read it from the shading, not from lines.** Where the photo goes slowly from light to dark, the form turns slowly: an `inflate` with a wide radius. Only three things are sharp: the edge of the upper lid, the line between the lips, the nostrils. Lids, lips and brows made of `tube`s with a small `blend` look like wire laid on a mask. Light it from where the photo's light came, then the shadows can be compared too.
+
+For a head 2.3 high, its middle at the origin, the front of the face (without the nose) at z 0.84. Yours has other distances:
+
+```ts fragment
+{ op: "inflate", name: "socket", points: [[0.17, 0.02, 0], [0.3, 0.03, 0], [0.42, 0, 0]], radius: [0.14, 0.17, 0.13], amount: -0.1, onto: "front" },
+{ op: "tube", name: "nose", points: [[0, 0.2, 0.76], [0, -0.05, 0.88], [0, -0.25, 0.98], [0, -0.35, 1.03]], radius: [0.09, 0.075, 0.085, 0.07], blend: [0.12, 0.08] },
+{ op: "sphere", name: "nose_wing", radius: [0.07, 0.06, 0.11], position: [0.085, -0.36, 0.92], blend: 0.07 },
+{ op: "sphere", name: "nostril", mode: "carve", radius: [0.026, 0.02, 0.045], position: [0.05, -0.425, 0.97], blend: 0.015 },
+{ op: "sphere", name: "eye", radius: 0.145, position: [0.29, 0.02, 0.625], blend: 0.01 },
+{ op: "inflate", name: "upper_lid", points: [[0.15, 0.03, 0], [0.29, 0.09, 0], [0.45, 0.02, 0]], radius: [0.03, 0.055, 0.03], amount: 0.022, onto: "front" },
+{ op: "crease", name: "lid_edge", points: [[0.15, 0, 0], [0.22, 0.05, 0], [0.3, 0.062, 0], [0.39, 0.035, 0], [0.45, -0.01, 0]], radius: 0.02, depth: 0.014, onto: "front" },
+{ op: "sphere", name: "muzzle", radius: [0.26, 0.24, 0.16], position: [0, -0.64, 0.7], blend: 0.18, once: true },
+{ op: "inflate", name: "upper_lip", points: [[0, -0.585, 0], [0.07, -0.575, 0], [0.19, -0.625, 0]], radius: [0.05, 0.06, 0.03], amount: 0.035, onto: "front" },
+{ op: "inflate", name: "lower_lip", points: [[0, -0.71, 0], [0.08, -0.705, 0], [0.16, -0.665, 0]], radius: [0.07, 0.065, 0.03], amount: 0.04, onto: "front" },
+{ op: "crease", name: "mouth", points: [[0, -0.64, 0], [0.08, -0.635, 0], [0.21, -0.65, 0]], radius: 0.035, depth: 0.03, onto: "front" },
+```
+
+- **There is no edit for the brow**: it is the edge the socket leaves. Move and deepen the socket.
+- A nose is blunt when one `tube` does it all: keep the tip small, with a wing on each side.
+- Likeness is distances first: eye to eye, to nostril, to mouth, to chin. Mark them in `points.json`, and get them right before any lid.
 
 ## Bone
 
@@ -89,4 +112,3 @@ const plant = Solid.group(...Array.from({ length: 13 }, (_, i) => {
 ```
 
 - Grass, ivy, pebbles and fallen leaves are thousands of small copies: `references/custom-node/graphics-3d/scattering.mdx`.
-- A tree is a trunk with branches and scattered leaves, not a green ball.

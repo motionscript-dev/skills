@@ -1,13 +1,13 @@
 # Materials that look real
 
-Go from form to surface as soon as the outline is right to a few percent; from there on the surface decides whether it looks real. Work in the final light (`light.md`). All fields: `references/custom-node/graphics-3d/materials.mdx`.
+**Have photos of the thing? Lay them on first**: `motionscript wrap` (`from-photos.md`, section 7). This chapter is for the rest. Work in the final light (`light.md`). All fields: `references/custom-node/graphics-3d/materials.mdx`.
 
 **Folds you can count belong in the form. Wrinkles, pores, grain, mortar and weave belong in the material**, as relief: they are finer than any triangle, and relief costs none.
 
 - **`metalness` is 0 or 1.** Nothing real is half metal.
 - **`roughness` does most of the work.** Polished 0.05 to 0.15, satin 0.3 to 0.45, matt 0.7, plaster and stone 0.85 to 0.95.
 - **No pure white, black or full colour.** White paint is `#e8e6e1`, black plastic `#1b1c1f`. Strong colours look like plastic.
-- **Nothing real is one even colour.** A `fill` of `noise` with two near colours is enough.
+- **Nothing real is one even colour**: a `fill` of `noise` with two near colours.
 - The rarer fields (`maps`, `relief`, `coat`, `glass`) go straight in with `fill`, or together in `material`.
 - A `part` has the maps of the whole thing. One that shouldn't takes `maps: {}, relief: {}`: eyes, tusks, buttons.
 
@@ -32,7 +32,7 @@ For a head about 1 m high. `scale` is how many lumps to a metre: on a cup, ten t
 - **Glass is as dark as what is behind it.** Put something bright there. A window pane is not glass (`modeling.md`).
 - Relief from fine noise is strong: 0.01 to 0.015 on stone, 0.004 on skin; twice that is sandpaper. The coarser the noise, the more it takes.
 
-## Wrinkles, bark, dry earth
+## Wrinkles and bark without photos
 
 Noise makes grain, not cracks. Copy `references/3d/cracks.ts` beside `node.tsx`: it computes pictures that tile, from cracks of several sizes.
 
@@ -41,14 +41,13 @@ import { cracks } from "./cracks";
 // Outside the component, so once. Each kind: cells across, cells up, how wide, how deep. Then metres to a tile.
 const hide = cracks([[7, 12, 0.3, 0.5], [17, 26, 0.4, 0.45], [45, 60, 0.6, 0.3]], 0.3);
 const bark = cracks([[22, 5, 0.7, 0.8], [40, 12, 0.6, 0.4]], 0.7, 0.6); // last: how dark the cracks are
-const earth = cracks([[6, 6, 0.12, 0.9], [15, 15, 0.12, 0.4]], 0.6, 0.5);
 ```
 
-For the shape: `fill: "#9a8e85", roughness: 0.9, maps: hide, relief: { normal: 0.6, occlusion: 0.8 }`. The 0.3 m are for an animal 1 m high. At `normal: 1` skin looks like dried mud; bark (`#a08c74`) and earth (`#a08a6c`) want 1. The `fill` is one colour here: a noise takes the place of the cracks' own. A scan of bark is better still.
+For the shape: `fill: "#9a8e85", roughness: 0.9, maps: hide, relief: { normal: 0.6, occlusion: 0.8 }`. The 0.3 m are for an animal 1 m high. At `normal: 1` skin looks like dried mud; bark (`#a08c74`) wants 1. The `fill` is one colour here: a noise takes the place of the cracks' own.
 
 ## Scanned sets
 
-A set (colour, normal, orm) beats noise for wood, brick, cloth and soil. None comes with the CLI: use the person's files, copied into `public/`. Don't download any without asking.
+A set (colour, normal, orm) beats noise for wood, brick, cloth and soil. None comes with the CLI: copy the person's files into `public/`, and ask before you download any.
 
 ```json fragment
 "fill": "#ffffff", "roughness": 1,
