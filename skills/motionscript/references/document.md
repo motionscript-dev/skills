@@ -7,7 +7,7 @@
 ```jsonc
 {
   "kind": "project",
-  "formatVersion": 1,          // keep what init wrote
+  "formatVersion": 4,          // keep what init wrote
   "name": "Hello",
   "fps": 30,                   // init sets it; 60 when absent
   "viewport": { "width": 1920, "height": 1080 },
@@ -203,7 +203,7 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
 ```json
 {
   "kind": "project",
-  "formatVersion": 1,
+  "formatVersion": 4,
   "name": "Hello",
   "fps": 30,
   "viewport": { "width": 1920, "height": 1080 },
