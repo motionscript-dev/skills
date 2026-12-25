@@ -24,7 +24,7 @@ Everything here happens in a scratch project (SKILL.md, "Scratch projects"). Not
   A video that plays by itself must be `muted` and `playsinline`. Give the `img` real `alt` text.
 - **Publish the page with its media.** With Claude's artifact tools, publish the files together (`publish_files`, each file with its served path as `as`), so the page and its pictures go up as one artifact.
 - **A slide deck:** one still per slide is the default. Use a clip only where the motion itself explains something, such as a process or a change over time.
-- **A design:** stills work as hero images, diagrams and figures. Match the page's palette and type: set the scratch project's `theme` and fonts to the page's (`fonts add` for a Google Fonts family).
+- **A design:** stills work as hero images, diagrams and figures. Match the page's palette and type: start the scratch project in a theme and change its colours and fonts to the page's (`fonts add` for a Google Fonts family), or `init --theme` in one whose style is the page's. Look at the theme's sheet first and give shapes and 3D its styles by `variant`, so every picture on the page looks made by one hand (`references/themes.md`).
 
 ## Experiments and thinking
 

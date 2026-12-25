@@ -24,6 +24,8 @@ Don't write one:
 motionscript init --component "Pressure Gauge" --json
 ```
 
+Add `--3d` for an object with depth: it starts a `component3d` whose meshes take the fill and the theme's finish.
+
 This writes `components/pressure-gauge/node.tsx` with a key (`pressureGauge`), a `level` state, a `levelTo` command and a render. Rename the state and command to what this object does, then draw it. More `.ts` or `.tsx` files in the same folder can be imported with relative paths (`./dial`).
 
 `motionscript nodes pressureGauge --json` then lists it with `"origin": "components/pressure-gauge"`, and `check` compiles every component and reports errors as `components/<slug>/<file>:<line>:<col>`.
@@ -145,6 +147,7 @@ All under `references/custom-node/`:
 | For | Read |
 | --- | --- |
 | Shapes: `rect`, `ellipse` with `sweep`, `polygon`, `line`, `path`; placing by alignment; draw-on with `start`/`end` | `graphics/shapes.mdx` |
+| Taking a theme's finish, or writing one | `finishes.mdx` |
 | Fills, strokes, gradients, noise, shadows, painting order | `graphics/painting.mdx` |
 | Turning, scaling or fading the whole figure | `graphics/transforms.mdx` |
 | Holes and masks | `graphics/compositing.mdx` |

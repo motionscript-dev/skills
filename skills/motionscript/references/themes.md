@@ -1,52 +1,90 @@
-# Themes: start from a look, then make it this piece's own
+# Themes: a whole style, already designed
 
-The CLI carries a library of about twenty themes. Each is a complete look in one `.theme.json` file: named colours with a note on where each one goes, text styles with their fonts, roles (background, foreground, body text, accent, chart series), a motion personality, a list of things the theme avoids and, in some, rules and a written guide. Starting a project in a theme gives it a designed palette and type in one step, and a different theme each time stops every piece looking alike.
+A theme decides far more than colours and fonts. It says how a surface is drawn (chalk, printed dots, an engraver's lines), how lines and corners look, how 3D is lit and framed, how charts are set and how things move. The CLI has six, each with finished scenes to look at and copy from:
 
-A theme is a starting point. `BRIEF.md` still decides the idea, the motif, the composition and the hero objects; adjust the theme's colours or faces where the brief needs to.
+| Theme | Looks like | Good for |
+| --- | --- | --- |
+| `printed-atlas` | A school atlas: flat inks, soft paper grain, shaded relief | Geography, history, nature |
+| `drafting-table` | A technical drawing on tinted paper, with dimensions and red pencil | Engineering, products, how things work |
+| `chalkboard` | Chalk on a green board, handwriting | Maths, lessons |
+| `engraving` | A banknote: fine cut lines, ruled frames | Finance, history, anything formal |
+| `woodblock` | A Japanese print: key lines, wiped inks, waves and clouds | Stories, places, weather |
+| `field-notebook` | A naturalist's page: watercolour, pencil leaders | Biology, field science |
 
-## See the library
+The theme gives the style. `BRIEF.md` still decides the idea, the subject and the composition.
+
+## 1. Look before you choose
 
 ```bash
-motionscript themes --json               # every theme: id, name, description, tags, colours, fonts, entrance, lastUsed
-motionscript themes --tag finance --json # only those tagged finance (a mood, an energy or a use)
-motionscript themes swiss-night --json   # one whole theme, as its file holds it
+motionscript themes --json                 # each theme: description, tags, colours, lastUsed, and `sheet`, its picture
+motionscript themes engraving              # one theme: its guide, plates and every name it has
 ```
 
-Each theme's `tags` are a `mood` list, an `energy` (`calm`, `steady` or `punchy`) and a `use` list (`explainer`, `pitch`, `data`, `poster`…). `lastUsed` says when it was last picked on this machine.
+**Read the `sheet` pictures** of the two or three that suit the subject. A sheet shows everything the theme names and five finished scenes: an object, a place, data, a diagram and a motion.
 
-## Pick one
+- **With the person here,** show them two or three sheets, name each in a few words, and wait for a pick.
+- **With nobody to ask,** choose the theme that suits the subject, or `init --theme auto` for the one used longest ago. Say which you used in your last message.
+- **The person's own theme** is a `.theme.json` file: pass its path. `motionscript themes sheet <path>` draws its sheet.
+- **None suits?** Extend the closest one (see the last section) rather than building a look by hand scene by scene.
 
-**With the person here:** show them looks before building.
-
-1. Pick three themes that differ in mood and energy, and suit the subject. Not three dark ones, and not three that share a background.
-2. Build the opening frame: the background, the hero object (or a stand-in) and the title. A bare starter scene shows only a ground and a title, which says little about a theme.
-3. Run `motionscript still --theme a,b,c --at mid --json`. It renders the same frame under each theme into `out/theme-frames/<id>.png`.
-4. Show the three PNGs side by side, name each theme in a few words, and wait for a pick.
-
-**With nobody to ask** (an automated run, or the person said to go ahead): `init --theme auto` picks the least recently used theme. Add `--tag <use>` to keep it to themes that suit the subject. Say which theme you got in your last message.
-
-Never pick a theme used in the last three pieces on this machine unless the person asks for it: `themes --json` shows `lastUsed`.
-
-**The person's own theme:** if they give a `.theme.json` file (exported from the studio's Themes tab, or written by hand), pass its path: `init --theme ./acme.theme.json`. The CLI copies it into the project's `themes/` folder.
-
-## Start the project in it
+## 2. Start in it
 
 ```bash
 motionscript init <dir> --name "<Title>" --theme <id|auto|path> [--tag <t>] --json
 ```
 
-- It compiles the theme into `video.json`'s `theme`: colours by name (`background`, `surface`, `ink`, `muted`, `primary`, `secondary`, `accent`, `rule`, `series-1`…) and text variants (`title`, `heading`, `body`, `label`, `figure`), and records `themeSource` (the theme's id and revision) beside it.
-- It writes `THEME.md`: the theme's guide, every colour and text style with its usage note, fonts, motion, `avoid` and rules. **Read `THEME.md` before you build.**
-- It fetches the theme's fonts into `public/fonts/`. Offline, bundled faces stand in and the JSON lists them under `fallbacks`.
-- It records the pick for `auto` and `lastUsed`.
+This writes the compiled theme into `video.json`, its fonts into `public/fonts/`, and two things for you:
 
-For an existing project, `init` is not needed: read the theme with `themes <id> --json` and follow its usage notes.
+- **`THEME.md`**: the guide, every name with its use, motion, what to avoid and the rules. Read all of it before you build.
+- **`themes/<id>/`**: `sheet.jpg`, and each plate as `<plate>.json` with a picture beside it.
 
-## Use it
+## 3. Copy the closest plate
 
-- **Colours by name.** Write `"fill": "primary"`, never a hex. `check` warns on a hex colour in a document with a theme, because a hex breaks when the theme changes. A component's fills name theme colours too (`Types.fill("surface")`). Follow each colour's `usage` note: an accent marked "one object at a time" is used once per frame.
-- **Type by variant.** Give a text node `"variant": "title"` (or `heading`, `body`, `label`, `figure`) instead of a family, size and weight. Override one field only when the layout needs it.
-- **Charts and kits follow the theme.** Chart plots, grids and series take `surface`, `rule` and `series-1…n` from the theme unless you set them. Leave them unset rather than copying the theme's hex in.
-- **Motion from the theme.** `motion.entrance` is the default entrance, with `kind` and `seconds`. `motion.stagger` is the gap between parts, `motion.eases.enter`, `.exit` and `.move` are the eases, and `motion.overshoot` is the `back` ease's constant: write it as `{ "kind": "out", "args": { "type": "back", "overshoot": 1.3 } }`. The plain `"back"` family is 1.70158, about a 10 % overshoot; 1.3 is gentler, about 6 %. They sit inside the ranges in `motion.md`: a calm theme moves at the slow end, a punchy one at the fast end.
-- **Respect `avoid` and `rules`.** `avoid` lists what breaks the look (`"neon"`, `"sans headlines"`, `"soft easing"`); `rules` are checked by `motionscript check`.
-- **Vary the composition as well as the palette.** Two pieces in different themes with the hero centred under a centred title still look the same. Move the hero, change the scale, leave a different part of the frame empty.
+For each shot in the brief, open the plate nearest to it and start from its nodes and commands. Then change the subject, the words and the composition.
+
+- A plate is a whole document. It names its theme and does not carry it, so copy its `tracks`, or the nodes and commands inside them, into your `video.json`.
+- Keep what makes the look: the frame, the ground, the ornament, the way a title sits. Those are the theme.
+- A path that begins `M -0.5 -0.5 L -0.5 -0.5` and ends `M 0.5 0.5 L 0.5 0.5` has two empty strokes that hold its box to the whole frame. Keep them when you change what is between.
+- A plate's note under the title shows how small type is set. The rule about one short sentence (`craft.md`) still holds: keep a note only where the picture cannot be read without it.
+- Copy a long path (a rosette, a coast) with a script, not by hand.
+- Change what makes the piece: where the hero is, how large, what is empty. Five scenes with the plate's layout look like five copies.
+- `motionscript themes <id> --plate <plate>` prints one without a project.
+
+## 4. Build on the names
+
+- **Every shape, chart, stage and solid takes a style:** `"variant": "shape"`. The same six are in every theme, and a theme may add its own (`THEME.md` lists them).
+
+  | Style | For |
+  | --- | --- |
+  | `shape` | every filled shape and every chart |
+  | `panel` | a ground for text, only when text cannot sit on the page |
+  | `line` | arrows, plots, rules, leaders |
+  | `highlight` | the one shape a scene is about |
+  | `stage` | every `canvas3d` |
+  | `solid` | every 3D object: meshes, molecules, globes |
+
+  `"none"` marks a node meant to have no style.
+- **Leave the look to the style.** Do not set corners, line weights, shadows, effects, finishes, lights or materials over it. Set what the scene decides: place, size, `fill` by name, data.
+- **Colours by name:** `"fill": "primary"`, `"accent/50"`, never a hex. Follow each colour's usage note: an accent goes on one thing at a time.
+- **Text by variant:** `title`, `heading`, `body`, `label`, `figure`.
+- **A finish** is how a surface is drawn. Styles carry it already. Set `"finish": "<name>"` only on something a style does not reach, such as a shape inside your own component.
+- **Your own components** take the look too, and default their fills to theme colours (`components.md`). In 2D give the drawing `Paint.state`, whose `finish` the style fills in. In 3D put `finish: Types.finish()` in the state and hand it to every mesh beside the fill: `fill: () => state.fill, finish: () => state.finish`. `init --component "<Name>" --3d` starts one that does.
+- **Motion: the theme's pace wins** over the times and the overshoot in `motion.md`. Use the entrance, stagger and eases under Motion in `THEME.md`, and move the way the guide says: chalk is drawn on, an engraving rules itself, a print slides.
+
+## 5. Check it
+
+```bash
+motionscript check --json
+motionscript still --at first,mid,last --json
+```
+
+`check` warns when a node has no style, sets its own corners, lines, finish or material, uses a colour or font from outside, or crowds the accent. Every warning has a fix; aim for none. Fine lines and dots turn to blotches in a small picture: give `filmstrip` a `--scale` of 0.4 for a theme with a finish, and judge the texture from a full-size `still`. Then **put your stills beside the sheet**: a scene that would look out of place on it is not finished.
+
+## A theme of your own
+
+When the person describes a style none of the six has, or wants a finished video's look again, write `themes/<id>.theme.json` in the project:
+
+- `"extends": "<closest theme>"`, then only what differs: `colors`, `text`, `fonts`, `finishes`, `styles`, `motion`, `avoid`, `rules`, and a `guide` that says what makes it this look, how to compose and what not to do.
+- A finish is a WGSL function, `fn finish(f: Finish) -> vec4f`, kept in a file the theme names with `file`. It draws flat shapes and solids alike. It reads the colour, the light and where it is on the object; `custom-node/finishes.mdx` lists the fields and helpers.
+- Put two or three finished scenes in `themes/<id>/<plate>.json` and list them under `plates`.
+- Run `motionscript themes sheet themes/<id>.theme.json`, read the picture, and correct the theme until every cell looks like the same hand made it. Then `init --theme` the video from it.

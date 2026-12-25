@@ -47,6 +47,15 @@ The plugin starts two MCP servers, `motionscript-studio-scene` and `motionscript
 - **A deck** (`presentation`) is the same loop with a slide per scene. A slide builds on click, so each step lands on a picture that can wait for the speaker. What the speaker says goes in `scene_create`'s `notes`, never on the slide. A slide's card is the slide fully built. The craft rules still hold: one idea and one sentence a slide.
 - **A drawing** (`still`) is one canvas, with no scenes and no commands. Check it out with `scene_checkout` and no `sceneId`, place its nodes, look with `screenshot`, then `scene_checkin`. There is no filmstrip or card to set.
 
+### The theme
+
+Steps 2 to 5 of `themes.md` hold here too; the theme comes from the design instead of from files.
+
+- **Read it before you build:** `theme_get` gives the guide, every colour, text, style and finish by name with what it is for, and the plates.
+- **Read the nearest plate:** `theme_plate({ plateId })` returns a finished scene to copy nodes and commands from. Long outlines are cut short unless you pass `full: true`.
+- **Wear the styles:** `"variant"` on every shape, chart, stage and solid. `theme_check` names what doesn't.
+- **"Save this look":** `theme_save({ dryRun: true })` returns the draft; read it, then save it with a `name` and the `sceneIds` to keep as plates. Pass `wear: true` only when the person wants this design to follow the new theme.
+
 ### The person's edits
 
 The person can edit while you work. Their change is the one that stands.
