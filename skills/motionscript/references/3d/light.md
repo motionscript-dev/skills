@@ -88,11 +88,9 @@ The room is one closed shell with a real window hole, open towards the camera. T
   ] } }
 ```
 
-At night: a dark `fill`, `exposure` 0.5, the studio at 0.15, and one `lamp` of 0.8 and 3000 K with a small glowing sphere in the same place as its bulb.
-
 ## The final picture
 
-- `motionscript still --at 0.5s --scale 1 --json`. Leave `--samples` out: shadows of soft boxes are averaged by themselves. `--samples 64` takes away faint bands in deep shade, and softens text.
+- `motionscript still --at 0.5s --scale 1 --json`. Leave `--samples` out: shadows of soft boxes are averaged by themselves.
 - Don't judge shadows by `review` and `compare`: they are drawn once.
 <!-- STEP A3 (videos): being built. -->
 - A video is drawn once a frame too, so a wide soft shadow has a fine grain there.

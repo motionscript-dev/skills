@@ -4,11 +4,7 @@ One component that draws one `Solid`, in metres, its foot at y 0 and its front t
 
 ```ts
 import { Graphics3D, Solid, component3d } from "@motionscript/sdk/v2";
-```
-
-The frame, here for the stool further down:
-
-```ts
+// const stool = … (further down)
 export default component3d({
   key: "stool",
   render: (ctx) => ctx.draw(new Graphics3D().shape(stool, {
@@ -56,7 +52,7 @@ const building = Solid.group(walls, place(window), roof);
 ```
 
 - Glass sits 10 to 20 cm behind the wall's face. A pane flush with the wall is the surest sign of a model.
-- A pane is near black by day: `fill: "#11171c"`, `roughness: 0.04`. It lives from what it mirrors: give the scene a sky (`light.md`).
+- A pane is near black by day: `fill: "#11171c"`, `roughness: 0.04`, and lives from the sky it mirrors (`light.md`).
 
 ## Product
 
@@ -92,7 +88,7 @@ const stool = Solid.group(seat, Solid.group(leg.radial({ count: 4, axis: "y", jo
 
 - Boards are 18 to 40 mm thick, legs 22 to 45. Too thick is the usual mistake.
 - Cushions: a box with `.subdivide(2)`, or a sculpt.
-- Wood grain runs along each piece: `projection: "object"` on its maps, and a part for each direction.
+- Wood grain runs along each piece: a part for each direction.
 
 ## Vessel
 

@@ -1,4 +1,3 @@
-/** Pictures that tile, of cracks that bend and die out: wrinkled hide, bark, dry earth. */
 const N = 1024, wrap = (v: number, n: number) => ((v % n) + n) % n;
 const clamp = (v: number) => Math.min(1, Math.max(0, v)), ease = (t: number) => t * t * (3 - 2 * t);
 const rand = (x: number, y: number, k: number) => {
@@ -19,17 +18,17 @@ const crack = (u: number, v: number, across: number, up: number, gap: number, k:
   far.sort((a, b) => a - b);
   return ease(clamp(1 - (far[1]! - far[0]!) / gap));
 };
-/** Each kind: cells across, cells up, how wide, how deep. `size`: metres to a tile. */
-export function cracks(kinds: [number, number, number, number][], size: number) {
+/** Each kind: cells across, cells up, how wide, how deep. `size`: metres to a tile. `dark`: how much darker they are. */
+export function cracks(kinds: [number, number, number, number][], size: number, dark = 0.1) {
   const high = Array.from({ length: N * N }, (_, o) => {
     const u = (o % N) / N, v = Math.floor(o / N) / N;
     const a = u + 0.05 * (soft(u, v, 9, 21) - 0.5), b = v + 0.05 * (soft(u, v, 9, 23) - 0.5);
     return 1 - 0.12 * soft(u, v, 90, 40) - Math.min(1, kinds.reduce((sum, [across, up, gap, deep], k) =>
       sum + deep * crack(a, b, across, up, gap, k) * clamp((soft(u, v, 6 + 2 * k, 31 + k) - 0.3) * 2.2), 0));
   });
-  const picture = (pixel: (h: number, at: (x: number, y: number) => number) => number[]) => ({ width: N, height: N, data: new Uint8Array(high.flatMap((h, o) =>
-    [...pixel(h, (x, y) => high[wrap(Math.floor(o / N) + y, N) * N + wrap((o % N) + x, N)]!), 255])) });
-  return { size, projection: "object" as const, occlusion: picture((h) => [0, 0, 0].fill(140 + 115 * h)), normal: picture((_, at) => {
+  const picture = (pixel: (h: number, at: (x: number, y: number) => number, o: number) => number[]) => ({ width: N, height: N, data: new Uint8Array(high.flatMap((h, o) =>
+    [...pixel(h, (x, y) => high[wrap(Math.floor(o / N) + y, N) * N + wrap((o % N) + x, N)]!, o), 255])) });
+  return { size, projection: "object" as const, color: picture((h, _, o) => [0, 0, 0].fill((200 + 55 * soft((o % N) / N, Math.floor(o / N) / N, 5, 50)) * (1 - dark * (1 - h)))), occlusion: picture((h) => [0, 0, 0].fill(140 + 115 * h)), normal: picture((_, at) => {
     const x = (at(-1, 0) - at(1, 0)) * 9, y = (at(0, 1) - at(0, -1)) * 9;
     return [x, y, 1].map((n) => (n / Math.hypot(x, y, 1)) * 127 + 128);
   }) };

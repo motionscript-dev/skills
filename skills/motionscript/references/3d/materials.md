@@ -17,7 +17,6 @@ For a head about 1 m high. `scale` is how many lumps to a metre: on a cup, ten t
 
 ```json materials
 {
-  "plaster, clay": { "fill": "#ece7dc", "roughness": 0.85 },
   "granite": { "fill": { "noise": "fbm", "scale": 45, "octaves": 3, "colors": ["#55504c", "#c4bdb4"] }, "roughness": 0.6 },
   "limestone": { "fill": { "noise": "fbm", "scale": 9, "octaves": 5, "colors": ["#d9ccb2", "#b8a888"] }, "roughness": 0.95,
     "material": { "maps": { "normal": { "noise": "fbm", "scale": 60 } }, "relief": { "normal": 0.015 } } },
@@ -35,17 +34,17 @@ For a head about 1 m high. `scale` is how many lumps to a metre: on a cup, ten t
 
 ## Wrinkles, bark, dry earth
 
-Noise makes grain, not cracks. Copy `references/3d/cracks.ts` beside `node.tsx`: it computes relief that tiles, from cracks of several sizes.
+Noise makes grain, not cracks. Copy `references/3d/cracks.ts` beside `node.tsx`: it computes pictures that tile, from cracks of several sizes.
 
 ```ts
 import { cracks } from "./cracks";
 // Outside the component, so once. Each kind: cells across, cells up, how wide, how deep. Then metres to a tile.
 const hide = cracks([[7, 12, 0.3, 0.5], [17, 26, 0.4, 0.45], [45, 60, 0.6, 0.3]], 0.3);
-const bark = cracks([[14, 4, 0.5, 0.8], [30, 9, 0.5, 0.4]], 0.5);
-const earth = cracks([[6, 6, 0.12, 0.9], [15, 15, 0.12, 0.4]], 0.6);
+const bark = cracks([[22, 5, 0.7, 0.8], [40, 12, 0.6, 0.4]], 0.7, 0.6); // last: how dark the cracks are
+const earth = cracks([[6, 6, 0.12, 0.9], [15, 15, 0.12, 0.4]], 0.6, 0.5);
 ```
 
-For the shape: `fill: "#9a8e85", roughness: 0.9, maps: hide, relief: { normal: 0.6, occlusion: 0.8 }`. The 0.3 m are for an animal 1 m high. At `normal: 1` skin looks like dried mud; bark and earth want 1.
+For the shape: `fill: "#9a8e85", roughness: 0.9, maps: hide, relief: { normal: 0.6, occlusion: 0.8 }`. The 0.3 m are for an animal 1 m high. At `normal: 1` skin looks like dried mud; bark (`#a08c74`) and earth (`#a08a6c`) want 1. The `fill` is one colour here: a noise takes the place of the cracks' own. A scan of bark is better still.
 
 ## Scanned sets
 
@@ -60,7 +59,6 @@ A set (colour, normal, orm) beats noise for wood, brick, cloth and soil. None co
 - **`size` is how many metres one picture covers.** The set's page says it. Brick courses are 75 mm high, floor boards 100 to 200 mm wide.
 - `fill` white and `roughness` 1 leave the pictures as they are; both multiply them. A `fill` tints a pale wood darker.
 - `projection: "object"` for sculpted and cut solids.
-- A set repeats in sight on a wall or a field: there noise is better.
 
 ## Light through a material
 
@@ -68,7 +66,7 @@ A set (colour, normal, orm) beats noise for wood, brick, cloth and soil. None co
 
 Skin, wax, marble, jade, milk, leaves and paper let light in and give it back beside the place. `material.subsurface` does it; its values for each are in `references/custom-node/graphics-3d/materials.mdx`, "Subsurface".
 
-- Use it when the thing is thin, lit from the side or behind, or seen close. Not for metal, glass, plastic, painted wood, fired clay, or a building.
+- For what is thin, lit from the side or behind, or seen close. Not for metal, glass, plastic, painted wood or fired clay.
 - `radius` is how deep light goes, in metres. Values are for life size: a head three times as large takes three times the radius.
 - Pale lines or stains in creases or at the edge of the shade: take `amount` down. A lamp very near loses the thing's shadow.
 
@@ -76,10 +74,9 @@ Skin, wax, marble, jade, milk, leaves and paper let light in and give it back be
 
 <!-- STEP A6 (edges and hollows): not built yet. Replace this section. -->
 
-`material.layers` paints over a material by `where`: `all`, `rim`, `facing` or `bottom`. It doesn't know edges or hollows yet, so real wear can't be made. What works:
+`material.layers` paints over a material by `where`: `all`, `rim`, `facing` or `bottom`. It doesn't know edges or hollows yet, so real wear can't be made.
 
 - Dirt from the ground up: `{ "where": "bottom", "pattern": "noise", "scale": 3, "strength": 0.4, "changes": [{ "slot": "color", "color": "#3a2a1c" }, { "slot": "roughness", "amount": 0.8 }] }`.
-- Spots over the whole: `strength` under 0.3, or patina looks like camouflage.
 - A worn edge that matters is its own `part`.
 
 ## Does it still look like plastic?

@@ -9,7 +9,6 @@
 - `blend` is how softly a form melts in: 0.3 to 0.5 of the smaller form's radius. Eyes, teeth and claws take 0.
 - **`tube` is the form you need most.** One `radius` for each point, and it reaches past its end points by that radius. Flat things (ears, fins, flippers) add `thickness`, half of it like `radius`, and `facing`, the way the flat side looks.
 - `onto: "front"` (or `right`, `back`, `top`…) drops an edit on the surface from that side. The number along that direction is then the distance off the surface: **give 0**. Keep its points inside the outline, or that edit is left out, and told. When something else stands in front, name the form it belongs on: `of: "trunk"`.
-- `crease` and `groove` take `radius` and `depth`. `noise` takes `size` and `amount`.
 - `smooth` over a large place is slow: the triangles get larger, or the last one is left out. Use a wider `blend` instead.
 - Leave `detail` out until the form is right. Then try a third of what it picked; the message names a size that fits.
 
@@ -33,7 +32,7 @@ const seal = Solid.sculpt({
 ```
 
 - Legs are not columns: wide at the shoulder, narrow above the foot, the hind leg bent. Their lower half stands under the body, not beside it.
-- A bulge where a leg starts: start it deeper inside, or smaller.
+- A bulge where a leg starts: start it deeper inside, or smaller. A root or a flared foot is two tubes, a ridge and one below it along the ground, or it stands on air.
 - An ear or a fin of the right size in one photo and the wrong one in the next has a wrong `facing`.
 - Eyes sit in a hollow under a brow, or they look glued on.
 - Rings and folds: `crease`s in a loop over a list of heights, unevenly spaced, 1 to 2 mm deep on a metre, and only half round.
@@ -52,7 +51,7 @@ Faces come out as statues, not as people: say so before you start.
 
 ## Bone
 
-Shaft first, one `tube`, thinnest at a third of its length. Then the ends as several knobs, each a `sphere` with `blend` of half its radius, and a groove carved between them (`mode: "carve"`). Muscle ridges are `inflate` along points, 2 to 3 mm. Make each knob another size, and flatten where bones meet, or it is a dog's toy.
+Shaft first, one `tube`, thinnest at a third of its length. Then several knobs at each end, `sphere`s with `blend` of half their radius, and a groove carved between them (`mode: "carve"`). Muscle ridges are `inflate` along points, 2 to 3 mm. Make each knob another size, and flatten where bones meet, or it is a dog's toy.
 
 ## Rock
 
