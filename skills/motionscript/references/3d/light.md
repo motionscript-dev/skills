@@ -90,9 +90,6 @@ The room is one closed shell with a real window hole, open towards the camera. T
 
 ## The final picture
 
-- `motionscript still --at 0.5s --scale 1 --json`. Leave `--samples` out: shadows of soft boxes are averaged by themselves.
-- Don't judge shadows by `review` and `compare`: they are drawn once.
-<!-- STEP A3 (videos): being built. -->
-- A video is drawn once a frame too, so a wide soft shadow has a fine grain there.
+- `motionscript still --at 0.5s --scale 1 --json`. Leave `--samples` out.
 
 Then look at it, next to the photo if there is one: does the thing stand on the ground, is there a dark side, do metal and glass show something, is the size believable? Last, the plastic check at the end of `materials.md`.

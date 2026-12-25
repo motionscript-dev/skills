@@ -8,7 +8,7 @@
 - **`roughness` does most of the work.** Polished 0.05 to 0.15, satin 0.3 to 0.45, matt 0.7, plaster and stone 0.85 to 0.95.
 - **No pure white, black or full colour.** White paint is `#e8e6e1`, black plastic `#1b1c1f`. Strong colours look like plastic.
 - **Nothing real is one even colour**: a `fill` of `noise` with two near colours.
-- The rarer fields (`maps`, `relief`, `coat`, `glass`) go straight in with `fill`, or together in `material`.
+- The rarer fields (`maps`, `relief`, `coat`) go beside `fill`, or in `material`.
 - A `part` has the maps of the whole thing. One that shouldn't takes `maps: {}, relief: {}`: eyes, tusks, buttons.
 
 ## Starting points
@@ -32,7 +32,7 @@ For a head about 1 m high. `scale` is how many lumps to a metre: on a cup, ten t
 - **Glass is as dark as what is behind it.** Put something bright there. A window pane is not glass (`modeling.md`).
 - Relief from fine noise is strong: 0.01 to 0.015 on stone, 0.004 on skin; twice that is sandpaper. The coarser the noise, the more it takes.
 
-## Wrinkles and bark without photos
+## Wrinkles and bark
 
 Noise makes grain, not cracks. Copy `references/3d/cracks.ts` beside `node.tsx`: it computes pictures that tile, from cracks of several sizes.
 
@@ -56,27 +56,32 @@ A set (colour, normal, orm) beats noise for wood, brick, cloth and soil. None co
 ```
 
 - **`size` is how many metres one picture covers.** The set's page says it. Brick courses are 75 mm high, floor boards 100 to 200 mm wide.
-- `fill` white and `roughness` 1 leave the pictures as they are; both multiply them. A `fill` tints a pale wood darker.
-- `projection: "object"` for sculpted and cut solids.
+- `fill` white and `roughness` 1 leave the pictures as they are; both multiply them.
 
 ## Light through a material
 
-<!-- STEP A5: being redesigned. Values live only in the engine page; check the last line below when it is done. -->
+Marble, wax, skin, jade and leaves let light in: `material: { subsurface: { color: "#fff0dc", radius: 0.02 } }` is marble. The others are in `references/custom-node/graphics-3d/materials.mdx`, "Subsurface".
 
-Skin, wax, marble, jade, milk, leaves and paper let light in and give it back beside the place. `material.subsurface` does it; its values for each are in `references/custom-node/graphics-3d/materials.mdx`, "Subsurface".
+- For what is thin, lit from the side or behind, or seen close. Not for metal, glass, plastic, paint, clay, nor on `Mat.wrapped`.
+- `radius` is how deep light goes, in metres, at life size: a head three times as large takes three times it.
 
-- For what is thin, lit from the side or behind, or seen close. Not for metal, glass, plastic, painted wood or fired clay.
-- `radius` is how deep light goes, in metres. Values are for life size: a head three times as large takes three times the radius.
-- Pale lines or stains in creases or at the edge of the shade: take `amount` down. A lamp very near loses the thing's shadow.
+## Wear, dirt and dust
 
-## Wear, dirt and patina
+**Only where the photos show it.** `material.layers`, the topmost first, finds the places by the form:
 
-<!-- STEP A6 (edges and hollows): not built yet. Replace this section. -->
+```json worn
+"layers": [
+  { "where": "top", "strength": 0.4, "changes": [{ "slot": "color", "color": "#b8b0a3", "amount": 0.75 }, { "slot": "roughness" }] },
+  { "where": "creases", "changes": [{ "slot": "color", "color": "#3d342b", "amount": 0.8 }, { "slot": "roughness", "to": 0.95 }] },
+  { "where": "edges", "changes": [{ "slot": "color", "color": "#a3a29e" }, { "slot": "metal" }, { "slot": "roughness", "to": 0.35 }] }
+]
+```
 
-`material.layers` paints over a material by `where`: `all`, `rim`, `facing` or `bottom`. It doesn't know edges or hollows yet, so real wear can't be made.
+Dust, grime, bare steel. Wood gets paler edges and no `metal`.
 
-- Dirt from the ground up: `{ "where": "bottom", "pattern": "noise", "scale": 3, "strength": 0.4, "changes": [{ "slot": "color", "color": "#3a2a1c" }, { "slot": "roughness", "amount": 0.8 }] }`.
-- A worn edge that matters is its own `part`.
+- **Start with the defaults**; they fit the thing's size. No chips on a bevelled edge? `width` twice the bevel. `spread` is how much is worn: 0.25 a little, 0.7 all.
+- Dirt is mid brown, not black: corners are dark anyway. Damp from the ground up: `"where": "bottom"`.
+- `Mat.wrapped` has no layers: its photos show the wear.
 
 ## Does it still look like plastic?
 

@@ -44,13 +44,13 @@ A standing adult is 7 to 7.5 heads high; the hips are at half. Skull to chin is 
 2. Masses: ribcage, a `tube` across the shoulders, pelvis, legs. For a robe one `lathe` with `scale: [1, 1, 0.8]`, and the free knee pushing through it.
 3. **Cloth before arms.** A fold is two edits: an `inflate` along a line of points, and a `crease` beside it. Folds hang from where the cloth is held, and are of uneven width. Lay them on the front and the back; near the outline of a side they tear.
 4. The head is a `group` with its own `edits`, made at the origin, then placed and turned: skull, face in front and below, jaw, chin, then the face; hair a larger sphere set back, or locks (`solids.mdx`, "Sculpting").
-5. A closed or half-hidden hand is one egg and a `crease` or two.
+5. A closed hand is one egg and a `crease` or two.
 
 ### The face
 
 Faces come out as statues, not as people: say so before you start.
 
-**Read it from the shading, not from lines.** Where the photo goes slowly from light to dark, the form turns slowly: an `inflate` with a wide radius. Only three things are sharp: the edge of the upper lid, the line between the lips, the nostrils. Lids, lips and brows made of `tube`s with a small `blend` look like wire laid on a mask. Light it from where the photo's light came, then the shadows can be compared too.
+**Read it from the shading, not from lines.** Where the photo goes slowly from light to dark, the form turns slowly: an `inflate` with a wide radius. Only three things are sharp: the edge of the upper lid, the line between the lips, the nostrils. Lids, lips and brows made of `tube`s with a small `blend` look like wire laid on a mask. Light it from the photo's side, to compare shadows too.
 
 For a head 2.3 high, its middle at the origin, the front of the face (without the nose) at z 0.84. Yours has other distances:
 

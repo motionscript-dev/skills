@@ -7,7 +7,7 @@ The camera first, then a rough model, then `compare` says what is wrong, then `w
 - **Made things**, with flat faces and round parts (a house, a chair, a camera): solids, `modeling.md`.
 - **A likeness or a grown thing** (a statue, a face, an animal, a stump): `sculpting.md`.
 
-<!-- STEP C4: a command that measures the form from photos and writes a .glb. A likeness then starts from that form, as the base of the sculpture: change the line above. -->
+<!-- STEP C4: a command that measures the form from photos and writes a .glb. A likeness then starts from it: change the line above. -->
 
 ## 1. Look, and write down what is true
 
@@ -117,13 +117,14 @@ Stop when two rounds together bring less than 1 point. The list never runs dry. 
 
 ## 7. Lay the photos on
 
-When `compare` no longer rises: `motionscript wrap --component stump --camera points.camera.json --out look/wrap.png`. Paste the lines it prints in place of the material, and import `Mat` from the SDK. No shader or baking script of your own.
+When `compare` no longer rises and the stage has its light (`light.md`): `motionscript wrap video.json --camera points.camera.json --out look/wrap.png`. Paste the lines it prints as the material, and import `Mat` from the SDK. Write no shader for it.
 
-- **For stone, bark, skin, rust, worn plaster, cloth.** Flat paint, glass and polished metal keep materials of your own: a painted house got worse from its photos. `--only bark` or `--skip window,door` names the parts.
-- Every photo needs its `outline` or `mask`, and `hidden` for all that stands in front.
-- **Look at the sheet.** Pink is made up. A bench on the wall is a missing `hidden`, a patch where it stood one that is too large. A colour on its neighbour is a part that is off: mend the form, or skip the part.
+- **For stone, bark, skin, rust, worn plaster, cloth.** Flat paint, glass and polished metal keep materials of your own: a painted house got worse. `--skip frame,door` names them; what is shiny is left out by itself.
+- Every photo needs its `outline` or `mask`.
+- **Look at the sheet.** Pink is made up. A bench on the wall is a missing `hidden`. Doubled edges, or a colour on its neighbour, are a part that is off: mend the form, or skip the part. "Differ in colour" names where to look; "only darker" asks for nothing.
 - **More than half made up?** Say so, and ask for a photo of that side.
-- Hard shadows stay in the colour. Blotchy: try `--light 1` (take out all the light it can) and `--light 0` (none). Too dark or too pale: `brightness: 1.2` in `Mat.wrapped`.
+- **The photos give colour, not relief.** Skin, bark and stone want both: `Mat.wrapped({ ...wrap, roughness: 0.9, maps: hide, relief: { normal: 0.6, occlusion: 0.8 } })`, with `hide` from "Wrinkles and bark" in `materials.md`, or a scanned set's normal picture. Smooth parts, a tusk, go without.
+- The printed `brightness` holds for this stage's light only (`--at` names the time). Patches of shade left: `--light 1`. Colour gone flat: `--light 0`.
 - After a larger change of form run it again.
 
-What isn't wrapped: `materials.md`. A model at 97% with a bare `fill` is a plastic toy. Then `light.md`.
+What isn't wrapped: `materials.md`. A model at 97% with a bare `fill` is a plastic toy.

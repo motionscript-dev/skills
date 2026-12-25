@@ -88,7 +88,7 @@ const stool = Solid.group(seat, Solid.group(leg.radial({ count: 4, axis: "y", jo
 
 - Boards are 18 to 40 mm thick, legs 22 to 45. Too thick is the usual mistake.
 - Cushions: a box with `.subdivide(2)`, or a sculpt.
-- Wood grain runs along each piece: a part for each direction.
+- Wood grain runs along a piece: one part per direction.
 
 ## Vessel
 
