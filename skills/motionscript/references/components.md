@@ -34,7 +34,7 @@ A round gauge whose needle swings with one command. It is verified: `check` is c
 
 ```ts
 // components/pressure-gauge/dial.ts
-import type { Graphics2D } from "@motionscript/sdk/v1";
+import type { Graphics2D } from "@motionscript/sdk/v2";
 
 /** A point on the dial: turn 0 is the needle's rest (lower left), 1 its stop (lower right). y is up. */
 export function onDial(r: number, turn: number) {
@@ -59,7 +59,7 @@ export function arc(g: Graphics2D, r: number, from: number, to: number) {
 
 ```ts
 // components/pressure-gauge/node.tsx
-import { component2d, Graphics2D, Types } from "@motionscript/sdk/v1";
+import { component2d, Graphics2D, Types } from "@motionscript/sdk/v2";
 import { arc, ticks } from "./dial";
 
 /** A round pressure gauge: a face, ticks, a red zone and a needle that swings to `level`. */
@@ -109,7 +109,7 @@ The fills name theme colours (`surface`, `ink`, `primary`), so the gauge follows
 
 `check` warns on the first three, and on a render that never draws.
 
-- **Import only from `@motionscript/sdk/v1`** and from files in the component's own folder.
+- **Import only from `@motionscript/sdk/v2`** and from files in the component's own folder.
 - **Named commands only.** Publish the changes the piece needs (`swingTo`, `fillUp`, `spin`, `switchOn`); never call one `to` or `set`, and never reuse a built-in shape command's name such as `fillTo`.
 - **Few props:** only what a person would change or animate, eight at most. Drop constants into the code.
 - **Paint with fills and strokes.** Each painted part is a `Types.fill` or `Types.stroke` (`face`, `rim`, `glow`). An optional part is an empty fill or stroke, never a boolean. No colour props, no `lineWidth`, no `...Color`.
@@ -152,7 +152,8 @@ All under `references/custom-node/`:
 | Commands with their own choreography (`run`, overshoot, stagger, sequences) | `commands.mdx` |
 | Children inside a component (a phone whose screen holds text), and the built-in modules (`Paint`, `Flow`, `Shapes`) | `introduction.mdx` |
 | Images, fonts and sounds a component uses | `declaring-assets.mdx` |
-| A 3D object (the default for anything with depth): `component3d`, meshes, materials, lights, shader materials | `graphics-3d/overview.mdx`, then `objects.mdx`, `materials.mdx`, `custom-component.mdx` |
+| A 3D object (the default for anything with depth): `component3d`, meshes, materials, lights, shader materials | `graphics-3d/overview.mdx`, then `solids.mdx` (every word for building and sculpting a form), `materials.mdx`, `scene.mdx` (lights, camera). For something realistic start in `references/3d/` instead |
+| Many small copies on a surface: grass, pebbles, rivets | `graphics-3d/scattering.mdx` |
 
 These files are a copy of the engine's docs (motionscript.dev/docs/custom-node). A link inside them to `/docs/...` points at that site.
 

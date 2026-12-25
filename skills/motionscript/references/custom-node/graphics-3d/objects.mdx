@@ -28,8 +28,8 @@ Box3D({ width: 2, height: 2, depth: 2, fill: 'tomato', roughness: 0.3, position:
 | `Capsule3D` | `radius`, `height` (the straight mid-section), `segments` (`[radial, cap]`) |
 | `Polyhedron3D` | `shape`, `radius`, `segments` (subdivision toward a sphere) |
 | `Extrude3D` | `path`, `depth`, `segments`, `bevel` |
-| `Lathe3D` | `points`, `segments`, `startAngle`, `sweep` |
-| `Tube3D` | `points`, `radius`, `segments` (`[along, around]`), `closed` |
+| `Lathe3D` | `points`, `segments` (`[around, between points]`), `startAngle`, `sweep` |
+| `Tube3D` | `points`, `radius`, `segments` (`[between points, around]`), `closed` |
 
 Every parameter is optional, and an unset one leaves the renderer's own default in place: a `Box3D` is a unit cube, a `Sphere3D` has radius `1`.
 
@@ -44,7 +44,7 @@ Sphere3D({ radius: 1, startAngle: 0, sweep: 180 })           // a half sphere
 Torus3D({ radius: 1.4, thickness: 0.1, sweep: 270 })
 ```
 
-`Extrude3D` takes path data, the same value a 2D [`Path`](/docs/components/basic/path) takes, so an existing outline becomes a solid. Two differences from 2D: the extruder reads only the commands `M`, `L`, `C`, `Q` and `Z`, always with absolute coordinates (a lowercase letter is read as its uppercase twin, and arcs and the `H`, `V`, `S` and `T` shorthands are not read), and **`y` points up**, as it does everywhere else in 3D, where a 2D path's `y` points down. An outline copied from a 2D `Path` arrives upside down unless you negate its `y` values.
+`Extrude3D` takes path data, the same value a 2D [`Path`](/docs/components/basic/path) takes, so an existing outline becomes a solid. One thing differs from 2D: **`y` points up**, as it does everywhere else in 3D, where a 2D path's `y` points down. An outline copied from a 2D `Path` arrives upside down unless you negate its `y` values.
 
 ```ts
 Extrude3D({ path: 'M 0 60 L 52 -40 L -52 -40 Z', depth: 20, bevel: 2 })   // a triangle, point up
@@ -56,6 +56,10 @@ Extrude3D({ path: outline, depth: 0.4, bevel: { size: 0.05, thickness: 0.1, segm
 ```ts
 Lathe3D({ points: [[0.4, -1, 0], [1, -0.6, 0], [0.7, 0.2, 0], [0.3, 1, 0]], segments: 48, fill: '#c9ccd4' })
 ```
+
+It looks round where the profile turns by less than 75 degrees and has an edge where it turns by more, or where a point is given twice. An end away from the axis is closed; `capped: false` leaves it open.
+
+For anything these shapes are not (a wall with windows, a mug, letters cut in a plate), build a [`Solid`](./solids).
 
 ## Placement
 
@@ -73,48 +77,37 @@ Every 3D node takes the same placement props. They are `Node3D`'s own, the way `
 | `scaleX` / `scaleY` / `scaleZ` | `number` | Scale on one axis |
 | `lookAt` | `Vector3Input` | World point to orient toward. Wins over both rotations |
 | `visible` | `boolean` | Hide without removing |
-| `shadow` | `boolean \| 'cast' \| 'receive'` | Shadow participation. See [Shadows](./scene#shadows) |
+| `shadow` | `boolean \| 'cast' \| 'receive'` | Shadow participation. Unset, it casts and receives, but for [what light comes from](./scene#shadows) |
 | `renderOrder` | `number` | Draw-order override for transparent sorting |
 
 The axis props are the real ones, and the vector props are sugar over them. That is why `to({ y: 3 })` lifts an object without restating `x` and `z`, and why `to({ position: [1, 3, 0] })` and `to({ x: 1, y: 3, z: 0 })` produce the same tween.
 
 ## Material shorthand
 
-Every mesh node also takes the common material fields directly, so the usual case needs no separate material:
+Every mesh node takes its surface's six everyday values itself, and everything else in `material`:
 
 ```ts
 Sphere3D({ radius: 1, fill: 'cyan', roughness: 0.2, metalness: 0.8 })
 Plane3D({ width: 10, height: 10, fill: '#11141c', roughness: 0.85, rotation: [-90, 0, 0] })
-Torus3D({ radius: 1.4, thickness: 0.08, unlit: true, fill: 'white' })
+Sphere3D({ radius: 1, fill: '#b3202a', roughness: 0.6, material: { coat: { roughness: 0.05 } } })
+Torus3D({ radius: 1.4, thickness: 0.08, fill: 'white', material: { shading: 'unlit' } })
 ```
 
 | Prop | Description |
 |---|---|
 | `fill` | What the surface is made of: a colour, a gradient, an image path, a 2D `Graphics2D` or subtree, a stack of layers |
-| `opacity` | Alpha. Needs nothing else, because `transparent` is derived |
-| `roughness`, `metalness` | The physically based surface response |
-| `emission`, `emissionStrength` | Self-illumination colour and strength. Bloom is what would make it glow |
-| `normalMap`, `roughnessMap`, `metalnessMap`, `aoMap`, `alphaMap` | Per-pixel textures. See [Materials and textures](./materials#maps) |
-| `envMapIntensity` | How strongly the environment reflects |
-| `wireframe` | Draw edges only |
-| `shading` | `'smooth'` (the default) or `'flat'` |
-| `faces` | Which faces to draw: `'front'` (the default), `'back'` or `'both'` |
-| `vertexColors` | Read per-vertex colour from the geometry |
-| `blend` | `'normal'`, `'additive'`, `'subtractive'`, `'multiply'` or `'none'` |
-| `unlit` | A `basic` material instead of `standard`: right for anything that should read as its own light source |
-| `toon` | Banded cel shading |
-| `transmission`, `transmissionDepth`, `ior`, `tint` | Light through the surface, as glass: how much, how deep, how bent (`1.5` is glass, `1.33` water), and the colour it takes on the way. Any of these, or a clearcoat, makes a `physical` material |
-| `clearcoat`, `clearcoatRoughness` | A second, glossy layer over the surface, as lacquer |
-| `surface` | A surface written in WGSL: `{ source, uniforms, textures }`. Wins over everything here but `material`. See [Shaders](./shaders#surfaces) |
-| `material` | A full `Mat` descriptor. Wins over everything above |
+| `opacity` | Fades the whole surface. Needs nothing else |
+| `roughness`, `metalness` | `0` mirror-smooth to `1` matt, and `1` for bare metal |
+| `emission`, `emissionStrength` | Light of its own. Bloom is what would make it glow |
+| `material` | Everything else, a group for each idea: `maps`, `relief`, `coat`, `sheen`, `glass`, `brushed`, `film`, `mirror`, `layers`, with `ior`, `shading`, `faces`, `blend` and more. See [Materials and textures](./materials) |
+| `parts` | A material for each named part: `{ top: { fill: 'gold' } }`. See [A material for each part](./materials#a-material-for-each-part) |
+| `surface` | A surface written in WGSL: `{ source, uniforms, textures }`. Wins over everything here but a `material` of another kind. See [Shaders](./shaders#surfaces) |
 
-**There is no `color` prop.** The surface is `fill`, so `color: 'tomato'` is dropped without a word and the mesh renders white. `fill` takes the whole 2D fill chain, which is what replaced the flat colour plus a texture slot for each kind of map.
+**There is no `color` prop.** The surface is `fill`, and a name a node doesn't have (`color`, `clearcoat`, a misspelling) is an error in code and an issue in a saved document, with what to write instead.
 
-A fill that is a plain colour tweens, so `to({ fill: 'cyan' })` is a colour change. A fill that is anything else (a gradient, an image) holds until the end of the tween and then switches.
+A fill that is a plain colour tweens, so `to({ fill: 'cyan' })` is a colour change. A fill that is anything else (a gradient, an image) holds until the end of the tween and then switches. `materialTo` changes one value inside `material` and leaves the rest: `materialTo({ coat: { amount: 1 } }, 1)`.
 
-Everything that is a renderer knob rather than a design decision (`depthWrite`, `depthTest`, `alphaTest`, `toneMapped`, `polygonOffset`, `dithering`) lives only on a `Mat` descriptor passed as `material`. For `transparent` and `depthWrite` there is nothing to set: they are derived from `opacity`, the fill's alpha, an `alphaMap` or transmission.
-
-For full control, pass a `material` built with `Mat`. See [Materials and textures](./materials).
+`material` also takes a whole material of another kind, as `Mat.shader(…)` or `Mat.shadow()`, which then stands in for every value above.
 
 ## Thin and touching geometry
 
@@ -160,21 +153,19 @@ Only the axes named in `args` move, so `y: 2` lifts the rig without restating `x
 
 ## Explicit geometry and material
 
-`Mesh3D` takes a geometry and a material as separate values, built with `Geo` and `Mat`. Hoist them and share them across meshes, since the renderer uploads a shared geometry to the GPU once no matter how many meshes reference it:
+`Mesh3D` takes a geometry and a material as separate values, built with [`Solid`](./solids) (or `Geo`) and `Mat`. Hoist them and share them across meshes, since the renderer uploads a shared geometry to the GPU once no matter how many meshes reference it:
 
 ```ts
-import { Mesh3D, Geo, Mat } from '@motionscript/sdk/v1';
+import { Mesh3D, Mat, Solid } from '@motionscript/sdk/v2';
 
-const brick = Geo.box({ width: 1, height: 0.5, depth: 0.5 });
-const red = Mat.standard({ color: 'tomato', roughness: 0.4 });
+const brick = Solid.box({ width: 1, height: 0.5, depth: 0.5 });
+const red = Mat.lit({ fill: 'tomato', roughness: 0.4 });
 
 Mesh3D({ geometry: brick, material: red, position: [0, 0, 0] })
 Mesh3D({ geometry: brick, material: red, position: [1, 0, 0] })   // same GPU buffer, same shader
 ```
 
-A `Mat` descriptor keeps `color` and the full set of texture slots, because it is the renderer's vocabulary. It is the node shorthand that says `fill`.
-
-`Geo` also has entries the mesh nodes do not: `tetrahedron`, `octahedron`, `icosahedron`, `dodecahedron`, `buffer`, `parametric`, `edges`, `wireframe` and `model`. Reach them through `Mesh3D` (or `Line3D`, for the derived line geometries).
+Every shape of the mesh nodes is a `Solid`, which can also be cut, joined and repeated. `Geo` has what is not built of shapes: `buffer`, `parametric`, `edges`, `wireframe`, `model` and `gpu`. Reach them through `Mesh3D` (or `Line3D`, for the derived line geometries).
 
 ### `Geo.buffer`
 
@@ -215,7 +206,7 @@ Derived line geometry from another geometry. `edges` gives the hard edges only, 
 
 ```ts
 Line3D({
-  geometry: Geo.edges(Geo.box({ width: 4, height: 4, depth: 4 })),
+  geometry: Geo.edges(Solid.box({ width: 4, height: 4, depth: 4 })),
   segments: true,
   stroke: { fill: 'white' },
   opacity: 0.4,
@@ -228,14 +219,16 @@ Thousands of copies of one geometry in a single draw call. This is how you put a
 
 ```ts
 Instances3D({
-  geometry: Geo.box({ width: 0.2, height: 0.2, depth: 0.2 }),
+  geometry: Solid.box({ width: 0.2, height: 0.2, depth: 0.2 }),
   fill: 'cyan',
   instances: positions.map(p => ({ position: p, rotation: [0, p.x * 20, 0] })),
   colors: tints,
 })
 ```
 
-`Instances3D` is a mesh, so it takes the same material shorthand. The instance array's length is the instance count, and changing the *length* rebuilds the object while moving the entries within it does not. Each entry is a full placement (`position`, `rotation`, `scale`, …). `colors` tints per instance.
+`Instances3D` is a mesh, so it takes the same material shorthand. The instance array's length is the instance count, and changing the *length* rebuilds the object while moving the entries within it does not. Each entry is a full placement (`position`, `rotation`, `scale`, …). `colors` tints per instance, and `parts` gives a named part of the geometry a material of its own in every copy.
+
+To cover a surface with copies you don't place yourself (grass, pebbles, rivets), see [Scattering](./scattering).
 
 ## Lines
 
@@ -251,7 +244,7 @@ Line3D({ geometry: Geo.edges(box), segments: true, stroke: { fill: 'white' }, op
 | `geometry` | `Geometry3D` | – | A geometry to draw as lines. Wins over `points` |
 | `closed` | `boolean` | `false` | Join the last point back to the first, the same prop the 2D `Line` has |
 | `segments` | `boolean` | `false` | Treat the points as disjoint start/end pairs, the form `Geo.edges` produces |
-| `stroke` | `{ fill, weight, dash }` | – | The line's paint, named after the 2D `Stroke`. `dash` is `[dash, gap]` in world units |
+| `stroke` | `{ fill, weight, dash }` | – | The line's paint, named after the 2D `Stroke`. `dash` is `[dash, gap]` in metres |
 | `opacity` | `number` | – | Alpha |
 | `material` | `Material3D` | – | A full line material. Wins over `stroke` and `opacity` |
 
@@ -262,7 +255,7 @@ A GL line has no outline to cap or join, so `cap` and `join` do not exist here. 
 A custom 3D node takes `fill` and `stroke` exactly as a 2D shape does, so a host edits them with the same panels and a look saved off one component carries over. Spread `Paint3D` for the entries and their `fillTo` and `strokeTo` commands, then paint with its two helpers:
 
 ```ts
-import { component3d, Graphics3D, Paint3D, Types } from '@motionscript/sdk/v1';
+import { component3d, Graphics3D, Paint3D, Types } from '@motionscript/sdk/v2';
 
 export const Crate3D = component3d({
   key: 'crate3d',
@@ -282,13 +275,13 @@ export const Crate3D = component3d({
 });
 ```
 
-`Paint3D.material(fill)` is an unlit material; pass `{ type: 'standard', roughness: 0.6 }` to light it. A plain colour stays a colour and tweens, and its alpha is the opacity. A gradient or an image becomes a texture.
+`Paint3D.material(fill)` is an unlit material; pass `{ shading: 'lit', roughness: 0.6 }` to light it. A plain colour stays a colour and tweens, and its alpha is the opacity. A gradient, a pattern, a shader, an image or a video becomes a texture, and its pictures load before the frame.
 
 `Paint3D.lines(g3, stroke, segments)` draws each `[from, to]` segment as a thin square bar, one batch per stroke layer:
 
-* **`weight` and `dash` are in thousandths of a scene unit.** A weight of 5 is a bar 0.005 across, a fine line on a model a unit or two in size.
+* **`weight` and `dash` are in millimetres.** A weight of 5 is a bar 5 mm across, a fine line on a model a unit or two in size.
 * **`cap: 'square'`** runs each bar half its weight past both ends, so outline corners close. `'butt'` and `'round'` end flush.
-* **The colour is the stroke's first solid fill**, and its alpha fades the line. An empty stroke draws nothing.
+* **The colour is the stroke's first solid fill**, and its alpha fades the line. An empty stroke draws nothing. `Paint3D`'s `stroke` declares `types: ['solid']` and `blend: false`, so a host offers only a colour.
 * **`through: true`** draws the line through solids, for hidden lines.
 * **`lift`** moves every segment by a vector. A line laid on a face needs a real gap above it (see [Thin and touching geometry](#thin-and-touching-geometry)); a line on a solid's edge does not.
 
@@ -302,7 +295,7 @@ A point cloud, one dot per vertex of the geometry:
 Points3D({ geometry: Geo.buffer({ position: cloud }), material: Mat.points({ size: 0.05, color: 'white' }) })
 ```
 
-`Points3D` is a mesh node, and it builds a points material from the shorthand: `fill` (a colour, or an image that becomes each dot's texture), `opacity`, `alphaMap`, `blend` and `vertexColors` apply. The surface keys (`roughness`, `metalness`, `emission`, `shading`, `unlit` and the rest) have nothing to act on and are ignored. The dot `size` and `sizeAttenuation` exist only on the material, so pass a `Mat.points` for those. A `material` wins over the shorthand.
+`Points3D` is a mesh node, and it builds a points material from the shorthand: `fill` (a colour, or an image that becomes each dot's texture), `opacity`, and `material`'s `blend` and `vertexColors` apply. The rest have nothing to act on. The dot `size` and `sizeAttenuation` exist only on the material, so pass a `Mat.points` for those, which then stands in for the rest.
 
 ```ts
 Points3D({ geometry: Geo.buffer({ position: cloud }), fill: 'white', opacity: 0.6 })
@@ -327,22 +320,22 @@ Load a glTF or GLB file:
 Model3D({ src: 'robot.glb', position: [0, 0, 0], scale: 0.5 })
 ```
 
-Only glTF 2.0 loads, as `.glb` or as `.gltf` with its files beside it. Any other format, OBJ included, draws nothing. A `.obj` source logs a warning in development, and a file that fails to load (a wrong path, bytes that are not glTF) logs an error naming it and is reported with the frame.
+Only glTF 2.0 loads, as `.glb` or as `.gltf` with its files beside it. Any other format is an issue that names the file and draws nothing: convert an OBJ or an FBX to `.glb` first. A file that fails to load (a wrong path, bytes that are not glTF) logs an error naming it and is reported with the frame.
 
 What is read:
 
 * **Meshes**: triangles, strips, fans, lines and points; vertex colours; quantized and sparse data; `EXT_mesh_gpu_instancing`.
-* **Materials**: metallic-roughness with its maps, normal, occlusion and emissive maps, alpha cut-out and blending, both faces, `KHR_texture_transform`, and the unlit, emissive strength, clearcoat, transmission, ior and volume extensions.
+* **Materials**: metallic-roughness with its maps, normal, occlusion and emissive maps, alpha cut-out and blending, both faces, `KHR_texture_transform` (one for all of a material's pictures), and the unlit, emissive strength, clearcoat, transmission, ior, volume, sheen, anisotropy and iridescence extensions.
 * **Motion**: node animation, skins of four joints a vertex, and morph targets.
 * **Compression**: meshopt and Draco. The decoder is fetched the first time a file needs it.
 
-Textures in KTX2 are not read, and neither are a second set of texture coordinates or the sheen, iridescence, anisotropy and specular extensions. A file that *requires* an extension that isn't read fails by name rather than drawing wrong; one that merely uses it draws without, and the frame reports it. Cameras and lights in a file are not used: the stage has its own.
+Textures in KTX2 are not read, and neither are a second set of texture coordinates, the specular extension, sheen's colour and roughness textures or iridescence's strength texture. A file that *requires* an extension that isn't read fails by name rather than drawing wrong; one that merely uses it draws without, and the frame reports it. Cameras and lights in a file are not used: the stage has its own.
 
 | Prop | Type | Description |
 |---|---|---|
 | `src` | `string` | Path in the asset manifest |
 | `animation` | `ModelAnimation3D \| ModelAnimation3D[]` | Clips to sample |
-| `override` | `Record<string, Material3D>` | Replace materials by mesh or material name |
+| `parts` | `Record<string, Material3D>` | Materials by the names of the file's nodes, meshes or materials, each over the file's own |
 
 Baked animation is sampled at an explicit time rather than advanced by a delta, which is what keeps a model frame-identical when you scrub:
 
@@ -352,6 +345,6 @@ Model3D({ src: 'robot.glb', animation: [{ clip: 'Walk', time: walkTime(), weight
 
 `clip` is a name or an index, and defaults to the first clip. A `time` past the clip's end goes round. Give several entries with `weight` values to cross-fade between them; weights that add up to less than one leave the rest to the model's rest pose. `animation` holds records rather than numbers, so a `to` command cannot tween it; bind `time` to something that moves, such as a [variable](./animating#variables), or state one clip as `clip` (its name, or its index as a string) and `clipTime`, which `playTo` moves.
 
-A model's shadow follows its pose. `override` takes any material, a [surface of your own](./shaders) included: its `fn vertex` runs on the posed vertices.
+A model's shadow follows its pose. `parts` takes any material, a [surface of your own](./shaders) included: its `fn vertex` runs on the posed vertices.
 
 `Geo.model(src, { node })` gives you the geometry of one mesh inside a loaded file, for when you want the shape and not the scene.

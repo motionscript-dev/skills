@@ -1,6 +1,6 @@
 ---
 name: motionscript
-description: Make motion graphics and videos with Motionscript, live in the Motionscript app when it is running or headlessly with the motionscript CLI, which renders them to mp4. Covers explainers, title cards, animated diagrams, charts, math and code animations, vertical shorts and decks. Use when someone asks to build something "with motionscript", wants an animation, a motion graphic, an explainer, a title card or a video made, or asks to render one. Also use for a still or a clip inside an artifact, design or slide deck you are making, for a quick visual experiment, and when the Motionscript app or editor comes up.
+description: Make motion graphics and videos with Motionscript, live in the Motionscript app when it is running or headlessly with the motionscript CLI, which renders them to mp4. Covers explainers, title cards, animated diagrams, charts, math and code animations, realistic 3D models built from photos, vertical shorts and decks. Use when someone asks to build something "with motionscript", wants an animation, a motion graphic, an explainer, a title card or a video made, or asks to render one. Also use for a still or a clip inside an artifact, design or slide deck you are making, for a quick visual experiment, and when the Motionscript app or editor comes up.
 ---
 
 **Running the CLI:** every `motionscript <command>` here means `node "${CLAUDE_SKILL_DIR}/scripts/cli.mjs" <command>`, run from the project folder. Outside Claude Code, `${CLAUDE_SKILL_DIR}` is the folder this file is in. Never run `npx motionscript`, `npx @motionscript/cli` or a `motionscript` binary from the project: the launcher picks the CLI release and keeps the project's npm settings out of it (`references/troubleshooting.md`). Always pass `--json`. Stdout is then one JSON value, and progress goes to stderr.
@@ -86,6 +86,7 @@ Commands and flags: `references/commands.md`.
 
 - **Hero objects are components.** An object the piece is about, that moves, changes or recurs, is a component with named commands, not a pile of shapes moved one by one. Built-in shapes are for backgrounds, dividers and one-off decoration (`references/components.md`).
 - **A 3D subject is a 3D stage, not a shader.** Build an object or a place the camera could circle (a tank, a product, a building, a planet, a room) as a `canvas3d`. Fill it with 3D nodes and `component3d`s, light it with the stage's `lights` and `environment`, and move it with its camera. Don't paint a whole 3D scene as one flat shader fill: it can't be orbited, relit or edited in the app. A shader is right as a material on a 3D mesh (water, glass), as a sky or environment, as a full-frame effect with no 3D form, or when the person asks for one.
+- **A realistic 3D thing is measured, not guessed.** From photos: solve the cameras, build rough, `compare`, correct the largest errors (`references/3d/from-photos.md`). Without photos: look up its real sizes first.
 - **Props are the starting state.** A command changes a node from its `at` on and states only what it changes. Everything else carries forward.
 - **Animate with the command that names the change.** That means `moveTo`, `fadeTo`, `scaleTo`, `rotateTo`, `layoutTo`, `progressTo`, `fillTo`, `strokeTo`, `effectTo`, `countTo`, `append`, or a kit node's own command (`morphTo`, `rangeTo`, `writeTo`…). Never use `to` or `set`: they are the person's escape hatch in the app, and `check` warns on them. If no named command writes a value, say so rather than reach for one.
 - **One thing at a time.** Each frame shows one idea and one picture, with at most one short sentence of text (about eight words) set large. Add no captions, labels or footers beside it. Narration explains, the frame shows.
@@ -115,6 +116,11 @@ The full craft rules and timing arithmetic are in `references/craft.md`.
 | Writing `BRIEF.md`: the idea, the look, the hero objects, the shots, and the defaults to avoid | `references/brief.md` |
 | The theme library: picking a theme, theme frames, `THEME.md`, theme colours and text variants | `references/themes.md` |
 | Writing a component: when, the design rules, a worked example, traps, and the drawing API | `references/components.md` |
+| A 3D model from one or more photos: marking points, `camera`, `compare`, when to stop | `references/3d/from-photos.md`, then one of the next two |
+| Modeling a building, product, piece of furniture or vessel | `references/3d/modeling.md` |
+| Sculpting an animal, figure, statue, bone, rock or plant | `references/3d/sculpting.md` |
+| 3D materials: metal, glass, stone, skin, scanned sets | `references/3d/materials.md` |
+| 3D light and camera: whole rigs for a product, a portrait, a building by day or evening, a room | `references/3d/light.md` |
 | Reviewing the motion: layout warnings, the filmstrip, `REVIEW.md` | `references/review.md` |
 | Timing, layout, text, safe area and format rules for a video, a short or a deck | `references/craft.md` |
 | Entrance and move timings, eases, overlap, reading holds and cuts that carry across | `references/motion.md` |

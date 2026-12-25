@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 9
 ---
 
 # Shaders
@@ -7,7 +7,7 @@ sidebar_position: 8
 When no [material](./materials) says what you mean, write the surface yourself. Every builder here takes WGSL source, the language of WebGPU, and the same three kinds of input:
 
 ```ts
-import { Graphics3D, Mat } from '@motionscript/sdk/v1';
+import { Graphics3D, Mat } from '@motionscript/sdk/v2';
 
 Mat.shader(SOURCE, {
   uniforms: { amount: 0.4, tint: [1, 0.3, 0.2, 1], lit: true },
@@ -64,17 +64,19 @@ These functions are there to call:
 
 | Function | Gives |
 |---|---|
-| `main_light(in)` | The scene's main light at this point: `direction`, `color`, `shadow` |
-| `light_at(world)`, `shadow_at(world)` | All the light arriving at a point, and how much of the main light reaches it |
+| `main_light(in)` | The scene's main light at this point, its strongest sun or, without one, its strongest lamp, spot or soft box, or its studio's brightest panel: `direction`, `color` (white where it lights white to the white of the page) and `shadow` |
+| `light_at(world)`, `shadow_at(world)` | All the light arriving at a point, on the same scale, and how much of the main light reaches it |
 | `sky_light(dir, roughness)` | The environment's light from a direction |
 | `world_normal(n)`, `view_normal(n)` | A direction from the mesh's space to the world's; from the world's to the camera's |
 | `camera_position()`, `to_screen(world)`, `viewport()` | Where the camera is; where a point lands; the size in pixels |
+| `to_camera(world)` | The direction from a point to the camera |
+| `to_world(local)`, `to_local(world)` | A point of the mesh's space in the world, and back. An instance's own transform is not in them |
 | `scene_color(uv)`, `scene_depth(uv)` | The opaque scene behind, and how far away it is |
 | `reflection(uv)` | What a mirror sees, with `mirror: true`. Alpha is how much is covered |
 | `to_linear(c)`, `to_srgb(c)` | Colour conversion. Colour entries arrive in sRGB; shade in linear |
 | `hash`, `noise`, `fbm`, `voronoi`, `curl`, `fresnel`, `rotate`, `palette`, `sd_sphere`, `sd_box`, `smin` | A small library. A function of yours with the same name wins |
 
-Two options go with them. `mirror: true` draws the scene reflected in the mesh's own plane, one plane per scene. `reach` is how far `vertex` may move a point, which keeps a displaced mesh from being culled. The [common material fields](./materials#common-fields) work as they do on any material.
+Two options go with them. `mirror: true` draws the scene reflected in the mesh's own plane, one plane per scene. `reach` is how far `vertex` may move a point, which keeps a displaced mesh from being culled and its shadow whole. The [common material fields](./materials#common-fields) work as they do on any material.
 
 ## Skies
 
@@ -96,7 +98,7 @@ export const Dawn = component3d({
 });
 ```
 
-Lit materials reflect it, `sky_light` reads it, and `background: true` draws it behind the scene. `intensity` scales the light it gives. `Env.studio()` is the generated studio.
+Lit materials reflect it, `sky_light` reads it, and `background: true` draws it behind the scene. `intensity` scales the light it gives. `Env.studio()` is the [photo studio](./scene#the-studio).
 
 ## Post passes
 
@@ -207,9 +209,11 @@ new Graphics3D().particles({
 ```ts
 new Graphics3D().mesh(
   Geo.gpu({ vertices: surf.buffers.verts, indices: surf.buffers.tris, indirect: surf.buffers.args }),
-  Mat.standard({ color: '#8fb3a5' }),
+  Mat.lit({ fill: '#8fb3a5' }),
 );
 ```
+
+Only the program knows where its vertices are. `bounds: { min, max }`, the box they stay in, has shadows fitted to them; without it they are fitted to the rest of the scene, and what lies outside casts and takes none.
 
 ## Simulations
 

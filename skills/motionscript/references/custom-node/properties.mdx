@@ -7,7 +7,7 @@ sidebar_position: 2
 A component's `state` is its properties. Each entry is what makes a custom node's knob behave like a built-in one: it accepts loose author input, works in a call and in a document's `props`, works with `set`, can be bound, and animates with `to`.
 
 ```ts
-import { component2d, Paint } from '@motionscript/sdk/v1';
+import { component2d, Paint } from '@motionscript/sdk/v2';
 
 export const Gauge = component2d({
   key: 'gauge',
@@ -64,7 +64,7 @@ The same is true of a resolve. Without one, `glow: 'red'` stores the string `'re
 Getting the pair right means knowing which resolve goes with which lerp, and several of those halves are internal and not exported at all. The `Types` builders pre-bake each pair, so there is one definition of every attribute's resolve and lerp and you never copy an incantation out of a built-in node.
 
 ```ts
-import { component2d, Paint, Shapes, Types } from '@motionscript/sdk/v1';
+import { component2d, Paint, Shapes, Types } from '@motionscript/sdk/v2';
 
 export const Card = component2d({
   key: 'card',
@@ -117,6 +117,7 @@ And the rest:
 | `Types.boolean(d)` | A boolean |
 | `Types.oneOf(values, { default })` | One of a list of strings |
 | `Types.point(d)` | A `Vector2` in the node's own frame, lerped |
+| `Types.extent(d, { axis, min, step })` | A 3D component's size along one axis: a number, or `'fill'` for its parent's inside box on that axis, followed live (see [A custom 3D component](./graphics-3d/custom-component#holding-other-nodes)). A key named `width`, `height` or `depth` gives the axis; any other says `axis: 'x' \| 'y' \| 'z'` |
 | `Types.list(item)` | An array of one item type |
 | `Types.object(shape)` | An object of entries |
 | `Types.image(src)`, `Types.video(src)`, `Types.audio(src)`, `Types.font(family)` | A media source or a font family |
@@ -161,6 +162,27 @@ state: {
   labels: Types.stroke([]),          // empty: no labels until someone adds a stroke
 },
 ```
+
+### Say what your node can draw
+
+A host offers every kind of fill and a blend mode unless the entry says otherwise. When your node reads only part of a paint, a shader that takes one colour say, declare what it draws: the host then offers nothing else, and a value resolves to what the node draws, other layer types dropped.
+
+```ts
+state: {
+  // The shader reads one colour: no gradients, pictures or blend modes, and no layer opacity.
+  water: Types.fill('#5DB9D4', { types: ['solid'], blend: false, opacity: false }),
+  // Lines take a colour or a gradient.
+  rule: Types.stroke({ weight: 1, fill: 'white' }, { types: ['solid', 'linear-gradient'] }),
+},
+```
+
+| Option | Says |
+| --- | --- |
+| `types` | The layer types drawn: `'solid'`, `'linear-gradient'`, `'radial-gradient'`, `'conic-gradient'`, `'image'`, `'video'`, `'shader'`, `'noise'`, `'fractalNoise'`, `'stripe'`, `'grid'`, `'dotGrid'`, `'canvas3D'`. Absent, every type |
+| `blend: false` | A layer's blend mode is not drawn |
+| `opacity: false` | A layer's opacity is not drawn |
+
+On a `Types.stroke` they say what is drawn of the stroke's paint.
 
 A 3D node does the same through `Paint3D`: `Paint3D.material(state.fill)` paints a surface and `Paint3D.lines(g3, state.stroke, segments)` draws lines (see [3D objects](./graphics-3d/objects)).
 
@@ -251,7 +273,7 @@ See [Commands](./commands#what-goes-where) for when to reach for one.
 A node can hand its subtree a value, and an entry below can take it when the author left it unset. `provide` returns the values, each under a context; an entry's `inherit` reads them:
 
 ```ts
-import { component2d, createContext, provides, Types, type Color } from '@motionscript/sdk/v1';
+import { component2d, createContext, provides, Types, type Color } from '@motionscript/sdk/v2';
 
 const Accent = createContext<Color>('#6990DD', 'accent');
 
@@ -333,6 +355,8 @@ export const Gauge = component2d({
 ```
 
 They apply whenever a node is built from a row, and to a `to` or `set` command's props. A row that sets both an old key and its new one keeps the new. A value hook never sees an expression (`'=[spin]'`): a rename moves it, but its result cannot be converted by rewriting it.
+
+A prop that is gone, and that nothing can stand in for by itself, goes in `removed` with what to write instead, as `removed: { turns: 'set the angle in degrees with angle.' }`. Setting it in code throws that sentence, and a saved document drops it with an issue that says it.
 
 Changing what a value *means* (a unit, a default, a coordinate space) without a new name breaks every saved scene silently. Give the entry a new name, and convert the old one under `renamed` and `migrate`.
 
