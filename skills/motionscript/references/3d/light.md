@@ -90,6 +90,4 @@ The room is one closed shell with a real window hole, open towards the camera. T
 
 ## The final picture
 
-- `motionscript still --at 0.5s --scale 1 --json`. Leave `--samples` out.
-
-Then look at it, next to the photo if there is one: does the thing stand on the ground, is there a dark side, do metal and glass show something, is the size believable? Last, the plastic check at the end of `materials.md`.
+`motionscript still --at 0.5s --scale 1 --json`, without `--samples`. Look at it, next to the photo if there is one: does the thing stand on the ground, is there a dark side, do metal and glass show something, is the size believable? Last, the plastic check at the end of `materials.md`.

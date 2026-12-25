@@ -1,6 +1,6 @@
 # Materials that look real
 
-**Have photos of the thing? Lay them on first**: `motionscript wrap` (`from-photos.md`, section 7). This chapter is for the rest. Work in the final light (`light.md`). All fields: `references/custom-node/graphics-3d/materials.mdx`.
+**Have photos of the thing? Lay them on first**: `motionscript wrap` (`from-photos.md`, section 8). This chapter is for the rest. Work in the final light (`light.md`). All fields: `references/custom-node/graphics-3d/materials.mdx`.
 
 **Folds you can count belong in the form. Wrinkles, pores, grain, mortar and weave belong in the material**, as relief: they are finer than any triangle, and relief costs none.
 
@@ -79,8 +79,9 @@ Marble, wax, skin, jade and leaves let light in: `material: { subsurface: { colo
 
 Dust, grime, bare steel. Wood gets paler edges and no `metal`.
 
-- **Start with the defaults**; they fit the thing's size. No chips on a bevelled edge? `width` twice the bevel. `spread` is how much is worn: 0.25 a little, 0.7 all.
+- **Start with the defaults**; they fit the thing's size and the usual bevel. Set `width` only for a wider bevel. `spread` is how much is worn: 0.25 a little, 0.7 all.
 - Dirt is mid brown, not black: corners are dark anyway. Damp from the ground up: `"where": "bottom"`.
+- New copies in `instances` go at the end, or the chips move to other copies. No wear on a body of over 100,000 triangles that changes form every frame: it is slow.
 - `Mat.wrapped` has no layers: its photos show the wear.
 
 ## Does it still look like plastic?

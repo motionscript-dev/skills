@@ -1,19 +1,17 @@
 # A 3D model from photos
 
-The camera first, then a rough model, then `compare` says what is wrong, then `wrap` lays the photos on it. Never fit a model by eye: a wrong camera looks just like a wrong model.
+The order: `camera`, a rough model, `compare` until the outlines fit, `form` for an uneven surface, `wrap` for its colour. Never fit a model by eye: a wrong camera looks just like a wrong model.
 
 **Choose how to build it:**
 
 - **Made things**, with flat faces and round parts (a house, a chair, a camera): solids, `modeling.md`.
-- **A likeness or a grown thing** (a statue, a face, an animal, a stump): `sculpting.md`.
-
-<!-- STEP C4: a command that measures the form from photos and writes a .glb. A likeness then starts from it: change the line above. -->
+- **A likeness or a grown thing** (a statue, a face, an animal, a stump): `sculpting.md`. Then `form` (section 7).
 
 ## 1. Look, and write down what is true
 
 Open every photo. Note what stands on the ground, what is mirrored, what is level or upright, which sides no photo shows, and one real size. Ask for a size: nothing can tell you that a lone one is false. If you take a usual one (a door, 2.1 m), say so.
 
-Three photos or more, 40 to 100 degrees apart, are best; one or two need more relations.
+Three photos or more, 40 to 100 degrees apart, are best for the cameras; one or two need more relations. `form` wants neighbours 15 to 30 degrees apart: ask for those if you can.
 
 ## 2. Mark points
 
@@ -45,7 +43,7 @@ Mark 8 to 17 spots, near and far, high and low, **at least 6 in every photo**, e
 
 - `"from": "front"` on the photo taken nearest to the front turns the model to face +z.
 - `sameLens`: one camera took them all, uncropped.
-- Other relations: `middle` (on the mirror plane), `level`, `above`, `plane`, `line`, `nearer`. Add `lines` (`{ from, to, along: "y" }`) for upright edges and `circles` for rims when there are few points.
+- Other relations: `middle` (on the mirror plane), `level`, `above`, `plane`, `line`, `nearer`. Few points, or a model that leans? Put `"lines": [{ "from": [300, 2955], "to": [1100, 2948], "along": "x" }]` into the photo's own entry: the edges of a base or a floor (`x`, `z`), an upright edge (`y`). `circles` for rims.
 - **Say only what you are sure of.**
 
 ## 3. Solve the cameras
@@ -82,7 +80,7 @@ The places it prints are your measurements. **What only one photo shows** (how t
   "hidden": [[620, 700, 180, 120]] }
 ```
 
-- `rough` is 20 to 60 points round the subject, each within about 10 pixels of its edge, and one more line for each hole you can see through. Lines are lists in a list: three brackets. `camera points.json` moves them to the edge and writes them as the `outline`.
+- `rough` is 20 to 60 points round the subject, each within about 10 pixels of its edge, and one more line for each hole you can see through. Or give the photo a finished cut-out, `"mask": "photos/1-mask.png"`, white on black. Lines are lists in a list: three brackets. `camera points.json` moves them to the edge and writes them as the `outline`.
 - `hidden` is a box `[x, y, w, h]` or a closed line round **everything** in front: a bush, a bench, a post, grass over a foot. Nothing is judged there, and `wrap` takes no colour from there. Keep it close to the thing. Trace on across it.
 - **Look once:** `motionscript camera points.json --photo p1 --out look/p1.png`. It prints the spots it isn't sure of as `--region "…"`: look at those, put points of the line on the edge there, solve again. It loses the edge where subject and ground have one colour.
 
@@ -98,7 +96,7 @@ What the list says:
 1. **"The whole model…" comes first and alone.** Move or scale all of it, compare again. The other entries are only true after that.
 2. Then the first two or three entries, no more. Compare again.
 3. **`lacks`** means a part or a hole that isn't there. Add it, don't stretch a neighbour.
-4. The same error on every photo is a wrong size. An error that leans one way in one photo only is that photo's camera: give it more marks.
+4. The same error on every photo is a wrong size. One that leans one way in one photo only is that photo's camera: give it more marks.
 5. An entry at a spot `camera` wasn't sure of is as likely the outline's fault. Look at the line first.
 
 Look at the picture before you act on an entry: it names the nearest part, not always the one at fault.
@@ -107,7 +105,7 @@ Look at the picture before you act on an entry: it names the nearest part, not a
 
 Expect 95% at first and 97 to 99% at the end for things with corners, 84 to 92% and then 92 to 97% for grown forms, in 3 to 5 rounds.
 
-Stop when two rounds together bring less than 1 point. The list never runs dry. Then:
+Stop when two rounds together bring less than 1 point. Then:
 
 - Details no outline shows: folds, panels, rings, nails. `motionscript compare --camera points.camera.json --photo p2 --region 560,150,480,480 --out look/head` puts that part of the photo beside the model, enlarged.
 - `motionscript review --component <key>` shows six sides in clay, also those no photo showed.
@@ -115,16 +113,33 @@ Stop when two rounds together bring less than 1 point. The list never runs dry. 
 
 **A face is not in the outline.** A statue at 96% can have another person's face, and people look there first. As soon as the masses stand, look at the head alone with `--region`, from the front and the side, and after each change to it. Give it as many rounds as all the rest ("The face" in `sculpting.md`).
 
-## 7. Lay the photos on
+## 7. The fine form: `form`
 
-When `compare` no longer rises and the stage has its light (`light.md`): `motionscript wrap video.json --camera points.camera.json --out look/wrap.png`. Paste the lines it prints as the material, and import `Mat` from the SDK. Write no shader for it.
+For an uneven surface with a pattern or grain (skin, bark, stone, carving), when the outlines fit:
+
+`motionscript form --camera points.camera.json --start stump --name stump --out look/form.png`
+
+`--start` is your component, or a `.glb`. The photos move it where they show it. It writes `public/forms/stump.glb`, which takes the place of your component as a `model3d` node (`src: "forms/stump.glb"`), and `stump.form.camera.json`: **use those cameras from then on**, for `compare` and `wrap`.
+
+- **Not for flat faces, clean curves, glaze or polish**: it dents them. A jug and a radio came out worse than they went in.
+- Uneven and smooth in one, such as a rock on a plinth: outline only the uneven part, start from that part alone, and put the hand-made rest beside the `.glb`.
+- **A figure's head: once more on its own**, for sharper eyes and hair. Copy the first run's camera file, cover all but the head with `hidden`, and start from head and neck alone; then the body the other way round. Both `.glb` files stand in one stage, and `wrap` takes them together, with the first run's cameras. Look at the join: a crumb can hang there.
+- Photos more than 48 degrees apart: only their outlines are used.
+- Without `--start` only for a compact lump, such as a rock, and only the side the photos show.
+- **Look at the sheet** (green measured, amber only seen, pink your start form), then at the clay (`review`), not only at the wrapped model: at the rim a smooth band can take the place of detail.
+- Fine work on a side no photo shows, such as hair, comes out smoother than you made it.
+- It takes up to 5 minutes and 2.5 GB with four large photos: one run at a time, and only when the outlines fit.
+
+## 8. Lay the photos on
+
+When the form stands and the stage has its light (`light.md`): `motionscript wrap video.json --camera stump.form.camera.json --out look/wrap.png` (without section 7: `points.camera.json`). Paste the lines it prints as the material, and import `Mat` from the SDK. Write no shader for it.
 
 - **For stone, bark, skin, rust, worn plaster, cloth.** Flat paint, glass and polished metal keep materials of your own: a painted house got worse. `--skip frame,door` names them; what is shiny is left out by itself.
 - Every photo needs its `outline` or `mask`.
-- **Look at the sheet.** Pink is made up. A bench on the wall is a missing `hidden`. Doubled edges, or a colour on its neighbour, are a part that is off: mend the form, or skip the part. "Differ in colour" names where to look; "only darker" asks for nothing.
+- **Look at the sheet.** Pink is made up. A bench on the wall is a missing `hidden`. Doubled edges, or a colour on its neighbour: a part is off. Mend the form, or skip the part. "Differ in colour" names where to look; "only darker" asks for nothing.
 - **More than half made up?** Say so, and ask for a photo of that side.
-- **The photos give colour, not relief.** Skin, bark and stone want both: `Mat.wrapped({ ...wrap, roughness: 0.9, maps: hide, relief: { normal: 0.6, occlusion: 0.8 } })`, with `hide` from "Wrinkles and bark" in `materials.md`, or a scanned set's normal picture. Smooth parts, a tusk, go without.
-- The printed `brightness` holds for this stage's light only (`--at` names the time). Patches of shade left: `--light 1`. Colour gone flat: `--light 0`.
+- **The photos give colour, not relief.** Skin, bark and stone want both: `Mat.wrapped({ ...wrap, roughness: 0.9, maps: hide, relief: { normal: 0.6, occlusion: 0.8 } })`, with `hide` from "Wrinkles and bark" in `materials.md`, or a scanned set's normal picture. After `form` the relief is there, and `wrap` prints only a new `src`.
+- The printed `brightness` holds for this stage's light only. Patches of shade left: `--light 1`. Colour gone flat: `--light 0`.
 - After a larger change of form run it again.
 
-What isn't wrapped: `materials.md`. A model at 97% with a bare `fill` is a plastic toy.
+What isn't wrapped: `materials.md`.
