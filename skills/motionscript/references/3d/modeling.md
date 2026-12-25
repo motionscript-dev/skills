@@ -109,5 +109,5 @@ const pitcher = Solid.lathe({ points: [...outside, [0.053, 0.225], [0, 0.225]], 
   .union(handle).subtract(hollow).bevel({ width: 0.0015, segments: 3 });
 ```
 
-- Measure half the width at 6 to 10 heights, in the photo nearest to level.
+- Measure half the width at 6 to 10 heights.
 - Glass and porcelain have a wall, 1.5 to 4 mm.

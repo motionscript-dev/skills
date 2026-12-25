@@ -74,7 +74,7 @@ For a head 2.3 high, its middle at the origin, the front of the face (without th
 
 ## Bone
 
-Shaft first, one `tube`, thinnest at a third of its length. Then several knobs at each end, `sphere`s with `blend` of half their radius, and a groove carved between them (`mode: "carve"`). Muscle ridges are `inflate` along points, 2 to 3 mm. Make each knob another size, and flatten where bones meet, or it is a dog's toy.
+Shaft first, one `tube`, thinnest at a third of its length. Then several knobs at each end, `sphere`s with `blend` of half their radius, and a groove carved between them (`mode: "carve"`). Muscle ridges are `inflate` along points, 2 to 3 mm. Make each knob another size, and flatten where bones meet.
 
 ## Rock
 

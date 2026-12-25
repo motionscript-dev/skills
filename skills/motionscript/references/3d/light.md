@@ -5,7 +5,7 @@ A new 3D stage is in a photo studio already: soft light, a soft shadow, a ground
 - `orbit` 90 looks at the front, 0 at the right side (+x), 180 at the left. A good first view is 50 to 70, `elevation` 3 to 15.
 - Strengths: 1 is a well lit white card. `exposure` counts stops: 1 is twice as bright. Set the light first, the exposure last.
 - **One light leads.** Two of the same strength make a flat picture.
-- Light comes back off walls and floor by itself (`indirect`). In a room give it `reach: 1.5`.
+- Light comes back off walls and floor by itself; a room wants `indirect: { reach: 1.5 }`.
 - Real pictures have a dark side. If you see every part equally well, take the fill down.
 
 ## Lens
@@ -63,16 +63,7 @@ The sun from the side of the front, not from behind the camera. The sky is a sma
 
 Add a ground: a `plane3d` of 400 m, `rotation: [-90, 0, 0]`, matt, in the colour of the place. A picture of a sky (`.hdr`) from the person replaces sky and sun: `{ "type": "image", "src": "sky.hdr", "background": true, "sun": true }`.
 
-## Architecture in the evening
-
-The day's stage with these fields changed: the last sun is weak and warm, windows glow. Light only some of them, and keep the glow low: `emission: "#ffb765"`, `emissionStrength: 0.45` on those panes, which then need a part of their own.
-
-```json evening
-{ "exposure": 0.65,
-  "uniforms": { "top": [0.03, 0.07, 0.22], "low": [0.42, 0.24, 0.17], "land": [0.03, 0.035, 0.035] },
-  "lights": [{ "type": "sun", "intensity": 0.1, "orbit": 115, "elevation": 6, "temperature": 2800 }],
-  "post": [{ "type": "bloom", "strength": 0.25 }] }
-```
+**In the evening**, the same stage with `exposure` 0.65, the sun at `intensity` 0.1, `elevation` 6, `temperature` 2800, and the sky's `top` `[0.03, 0.07, 0.22]`, `low` `[0.42, 0.24, 0.17]`, `land` `[0.03, 0.035, 0.035]`. Only some windows glow, and little: `emission: "#ffb765"`, `emissionStrength: 0.45`, on a part of their own.
 
 ## Interior
 
