@@ -1,6 +1,6 @@
 # Themes: a whole style, already designed
 
-A theme decides far more than colours and fonts. It says how a surface is drawn (chalk, printed dots, an engraver's lines), how lines and corners look, how 3D is lit and framed, how charts are set and how things move. The CLI has six, each with finished scenes to look at and copy from:
+A theme decides far more than colours and fonts. It says how a surface is drawn (chalk, printed dots, an engraver's lines), how lines and corners look, how 3D is lit and framed, how charts are set and how things move. The CLI has fourteen, each with finished scenes to look at and copy from:
 
 | Theme | Looks like | Good for |
 | --- | --- | --- |
@@ -10,6 +10,14 @@ A theme decides far more than colours and fonts. It says how a surface is drawn 
 | `engraving` | A banknote: fine cut lines, ruled frames | Finance, history, anything formal |
 | `woodblock` | A Japanese print: key lines, wiped inks, waves and clouds | Stories, places, weather |
 | `field-notebook` | A naturalist's page: watercolour, pencil leaders | Biology, field science |
+| `darkroom` | A photographer's darkroom: near black, soft grain, one red light | Products, film, serious subjects |
+| `home-screen` | A phone's home screen: frosted glass, glossy icons, a soft wallpaper | Apps, how-tos, everyday technology |
+| `signal` | Glowing volumes and fine lines on deep blue | Science, music, technology |
+| `airbrush` | A sprayed poster: ripe round forms against a pale sky | Food, health, light subjects |
+| `mercado` | Painted walls in hard sun, glazed tile, a cut-paper banner | Food, culture, travel in Latin America |
+| `soft-goods` | Knitted and stitched toys on felt | Children, craft, stories |
+| `desktop-95` | An old PC desktop: grey windows on teal, dotted solids | Technology, computer history |
+| `pocket-screen` | One ink in square dots, in windows | Games, computing, code |
 
 The theme gives the style. `BRIEF.md` still decides the idea, the subject and the composition.
 
