@@ -58,10 +58,11 @@ With this plugin, the scene tools are named `mcp__plugin_motionscript_motionscri
 ## Live loop: in the app
 
 1. **Brief.** As in the folder loop below, but in your reply when there is no folder (`references/brief.md`). While the design is empty, `project_get` lists the built-in `themes`. Once a design is open, call `theme_get` and build in its theme: read its guide, look at a plate or two with `theme_plate` and start from the closest, give every shape, stage and solid one of its styles by `variant`, name colours and text styles, and keep to its `rules` (`references/themes.md`).
-2. **Design.** `project_get` says what is open. Find an existing design with `project_list`, then `project_open`; a design that is not on screen loads in a hidden window and the person's screen does not change, so work on it without asking to switch. Only when nothing matches, make one with `project_create({ kind, name, size? })`. A new video has no scenes: start with `scene_create`.
-3. **Vocabulary.** `node_types` lists the types and their commands. Never guess a prop or command name.
-4. **One scene at a time:** `scene_checkout` (a scene from `scene_create` is yours already), build it, read its `filmstrip` and fix what it shows, then `scene_checkin`, which sets the scene's card to the moment its picture is complete. Then the next scene.
-5. **No render.** The person exports from the app. Render only on the folder route, when asked.
+2. **Design.** `project_get` says what is open. Find an existing design with `project_list`, then `project_open`; a design that is not on screen loads in a hidden window and the person's screen does not change, so work on it without asking to switch. Only when nothing matches, make one with `project_create({ kind, name, size? })`. A new video has no scenes: start with its storyboard (next step), or with `scene_create` when there is to be none.
+3. **Storyboard, then ask.** For a new video, write the plan with `script_set` before building: a scene for each picture, and its beats, each with what is said, seen and heard and a quick drawing. Then stop, say it is in the app's Storyboard and Script tabs, and build only once the person agrees. Skip it when they want no storyboard, or the piece is one short picture. Later, `project_get` says `hasScript` when there is one: read it with `script_get` before changing a scene, and keep the two the same.
+4. **Vocabulary.** `node_types` lists the types and their commands. Never guess a prop or command name.
+5. **One scene at a time:** `scene_checkout` (a scene from `scene_create` is yours already), build it, read its `filmstrip` and fix what it shows, then `scene_checkin`, which sets the scene's card to the moment its picture is complete. Then the next scene.
+6. **No render.** The person exports from the app. Render only on the folder route, when asked.
 
 Decks, drawings, checkouts and the person's edits: `references/studio.md`, "Live in the app".
 
