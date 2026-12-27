@@ -52,8 +52,8 @@ The plugin starts two MCP servers, `motionscript-studio-scene` and `motionscript
 Steps 2 to 5 of `themes.md` hold here too; the theme comes from the design instead of from files.
 
 - **Read it before you build:** `theme_get` gives the guide, every colour, text, style and finish by name with what it is for, and the plates.
-- **Read the nearest plate:** `theme_plate({ plateId })` returns a finished scene to copy nodes and commands from. Long outlines are cut short unless you pass `full: true`.
-- **Wear the styles:** `"variant"` on every shape, chart, stage and solid.
+- **Read the nearest plate:** `theme_plate({ plateId })` returns a finished scene to learn from: how full the frame is, how parts sit together. Long outlines are cut short unless you pass `full: true`.
+- **Use the styles where they suit:** `"variant"` on plain shapes, charts and stages, and `"none"` on a subject that should look like itself (`themes.md`, "When to depart").
 - **"Save this look":** `theme_save({ dryRun: true })` returns the draft; read it, then save it with a `name` and the `sceneIds` to keep as plates. Pass `wear: true` only when the person wants this design to follow the new theme.
 
 ### The person's edits
@@ -82,6 +82,7 @@ The person can edit while you work. Their change is the one that stands.
 
 - `project_list` lists the workspace's projects, filtered by `name` or `kind`: each with `projectId`, `name`, `kind`, `size`, `updatedAt`, and `open: true` on the one open now.
 - `project_open`, `project_create`: The design, above.
+- `project_duplicate({ projectId, name })` copies a design with everything in it, beside the original, and opens the copy. Every id in the copy is new. Use it when a version has to live beside the original, such as another language (the `translate` skill), never to make a change.
 - `project_rename` renames one by id.
 - `project_delete` takes the id and the exact current name, and refuses the open project. Treat it as permanent and ask first (Cleaning up duplicates).
 

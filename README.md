@@ -47,6 +47,7 @@ skills/motionscript/
   references/3d/         realistic 3D: from photos, modeling, sculpting, materials, light
   references/custom-node/  a copy of the engine's custom node docs (packages/docs/content/custom-node), refreshed by hand
   scripts/cli.mjs        the launcher every command goes through
+skills/translate/        translating any document into other languages, as a copy beside the original
 test/                    launcher, eval and reference tests (node --test; set MOTIONSCRIPT_CLI_BIN to check the references against a CLI build)
 ```
 

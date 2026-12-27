@@ -8,8 +8,9 @@ Skip it only for a change to an existing project; then read the project's `BRIEF
 
 1. **The idea in one line,** beyond the literal request: a metaphor, a through-line or a payoff. "Global EV sales" is a topic; "the bars become cars, and one in five lights up" is an idea.
 2. **Format:** where it is watched, the size, the length, and with or without narration (`craft.md`).
-3. **The look:** the theme, by name, after looking at its picture sheet (`themes.md`). It brings the palette, the faces, the way surfaces are drawn, the 3D and the motion. Then what this piece adds:
-   - which plate each shot starts from;
+3. **The look:** the theme, by name, after looking at its picture sheet (`themes.md`). It is a starting point for the palette, the faces, the surfaces, the 3D and the motion. Then what this piece adds:
+   - where it departs from the theme, and why: a subject that keeps its real colours, a colour or an effect the theme lacks;
+   - the plate to learn from for each shot;
    - one visual motif that recurs, from the theme's own ornament or in its hand;
    - a composition habit: where the hero sits, how much of the frame is empty, whether text is set large and off-centre or small and anchored.
 
@@ -31,7 +32,7 @@ Never land on these unless the person asks for them:
 - every element entering the same way;
 - a flat colour wipe or a fade through black between scenes;
 - icons faked from a circle and a letter;
-- a theme's plate with only the words changed;
+- a theme's plate with only the words changed, or a theme followed so closely that every scene looks alike;
 - the same layout as the last piece you made: if you made one recently, change where the hero sits.
 
 ## When the person is here

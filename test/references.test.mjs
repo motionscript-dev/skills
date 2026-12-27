@@ -6,7 +6,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const skill = fileURLToPath(new URL("../skills/motionscript/", import.meta.url));
-const docs = [join(skill, "SKILL.md"), ...readdirSync(join(skill, "references")).filter((f) => f.endsWith(".md")).map((f) => join(skill, "references", f))];
+const translate = fileURLToPath(new URL("../skills/translate/SKILL.md", import.meta.url));
+const docs = [translate, join(skill, "SKILL.md"), ...readdirSync(join(skill, "references")).filter((f) => f.endsWith(".md")).map((f) => join(skill, "references", f))];
 const GLOBAL = new Set(["--json", "--cwd", "--help", "--version", "--software", "--ffmpeg"]);
 
 /** Every `motionscript <command> …` the skill tells an agent to run, as [command, flags, file]. */
