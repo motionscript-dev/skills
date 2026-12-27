@@ -36,7 +36,7 @@ The plugin starts two MCP servers, `motionscript-studio-scene` and `motionscript
 
 ### One scene at a time
 
-1. **Check it out:** `scene_checkout({ sceneId, as: "Claude Code" })`. Every write to a scene is refused until you hold it, and the person sees your mark on it. A scene someone else holds is refused with who holds it: work in another scene or ask. A scene from `scene_create` is yours already; it lands after `afterSceneId`, or at the end, and does not open on the person's screen.
+1. **Check it out:** `scene_checkout({ sceneId, as: "Claude Code" })`. Every write to a scene is refused until you hold it, and the person sees your mark on it. A scene someone else holds is refused with who holds it: work in another scene or ask. A scene from `scene_create` is yours already; it lands after `afterSceneId`, or at the end, and does not open on the person's screen. So is one from `ui_import`, which brings UI in from code or a running app (`references/ui.md`).
 2. **Build it** with `node_create` and `command_add`, always passing its `sceneId`. The rules of SKILL.md hold: props are the starting state, animate with named commands, one thing at a time.
 3. **Read its `filmstrip`:** contact sheets of the scene's motion, with the frames either side of its cuts. Judge whether the entrances read, the parts overlap, the hold stays alive and the cut carries something across. Fix what it shows and read it again. `every: 0.1` with `from`/`to` looks closely at one move.
 4. **Check it in** with `scene_checkin({ sceneId })`, then go on to the next scene. Hold only the scene you are working on: an agent outside the app loses its scenes after a few idle minutes.
