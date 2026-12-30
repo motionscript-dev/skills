@@ -80,7 +80,7 @@ A preview blurs the finished picture, up to 6% of its height, each pixel by the 
 
 ### Camera moves
 
-Four commands move the camera, each moving only what it is given: `orbitTo` (`orbit`, `elevation`, `distance`), `lookTo` (`target`), `lensTo` (`lens`, `fov`, `fStop`) and `focusTo` (`focus`):
+Four commands move the camera, each moving only what it is given: `orbitTo` (`orbit`, `elevation`, `distance`, `target`, `frustumHeight`), `lookTo` (`target` alone), `lensTo` (`lens`, `fov`, `fStop`) and `focusTo` (`focus`):
 
 ```tsx
 export default {
@@ -377,6 +377,8 @@ The default reach suits things on a table and a street alike. Raise it where wal
 It is off by itself with `tone: 'none'`, and where nothing in the scene takes real light: only [`toon` and `unlit`](./materials) surfaces, lines or points. Turn it off where a colour has to stay the same all over a surface that is lit, as in a diagram with a legend, and where a heavy scene has to play smoothly: it takes about a quarter of the time of a full room, and little of a few things on a ground.
 
 What a lamp or the sun sends is never dimmed: that is a [shadow's](#shadows) work. Reflections are: metal and gloss show what stands near them, roughly, in place of a sky they can't see. For a clear picture of the scene in a floor use [`mirror`](./materials#reflections) or `Post.ssr`. [The ground](#the-ground) shows the darkening too. Things more than 60 km from the camera get none of it: build a planet smaller.
+
+A [surface written in WGSL](./shaders) runs once more for it, over about a quarter of the pixels, since the light it gives back is not known otherwise. `bounce: 0` saves that.
 
 It sees what the picture shows and a little past its edges. What is hidden behind something else, or far outside, neither darkens nor tints. Light comes back once: it doesn't bounce on from there.
 

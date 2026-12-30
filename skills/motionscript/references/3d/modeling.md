@@ -7,7 +7,7 @@ import { Graphics3D, Solid, component3d } from "@motionscript/sdk/v2";
 // const stool = … (further down)
 export default component3d({
   key: "stool",
-  render: (ctx) => ctx.draw(new Graphics3D().shape(stool, {
+  render: (ctx) => ctx.draw(new Graphics3D().mesh(stool, {
     roughness: 0.6,
     parts: { seat: { fill: "#b98d5a" }, legs: { fill: "#2a2623", roughness: 0.5 } },
   })),
