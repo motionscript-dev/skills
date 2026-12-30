@@ -72,7 +72,7 @@ For each shot in the brief, open the plate nearest to it and start from its node
   | `stage` | every `canvas3d` |
   | `solid` | every 3D object: meshes, molecules, globes |
 
-  `"none"` marks a node meant to have no style.
+  `"variant": null` marks a node meant to have no style.
 - **Start from the style, then look.** It already sets corners, line weights, shadows, finishes, lights and materials. Set your own where the picture needs it.
 - **Colours by name** where the theme has the one you want: `"fill": "primary"`, `"accent/50"`. Those follow a change of theme. Use a hex for a colour the theme lacks or a thing's real colour.
 - **Text by variant:** `title`, `heading`, `body`, `label`, `figure`.
@@ -82,7 +82,7 @@ For each shot in the brief, open the plate nearest to it and start from its node
 
 ### When to depart
 
-- **The subject looks like itself.** A planet, a molecule, a metal part, a flag, a product or a face keeps its real colours, material and light. When a style spoils it (a knitted engine, a chalk photo), set `"variant": "none"` and give it its own fill, finish and material.
+- **The subject looks like itself.** A planet, a molecule, a metal part, a flag, a product or a face keeps its real colours, material and light. When a style spoils it (a knitted engine, a chalk photo), set `"variant": null` and give it its own fill, finish and material.
 - **The scene is flat.** Add what the theme lacks: another colour, a gradient, a glow, depth, a bolder size, framing or movement.
 - **`avoid`, `rules` and usage notes are advice.** Go against one when you can say what the scene gains.
 - **Stay one piece.** A change made on purpose stays the same wherever that thing appears again, and text stays easy to read.
