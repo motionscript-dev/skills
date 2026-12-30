@@ -16,6 +16,15 @@ To check, draw and render a video, Claude runs the Motionscript CLI through `npx
 
 `motionscript doctor` checks all three. Claude passes on its fixes and asks before installing anything.
 
+## What it reads and sends
+
+The plugin works on the files of your video project, on your computer. It does not ask for personal data, and the CLI has no telemetry. It reaches other services only for this:
+
+- **npm:** downloads the CLI and its engine. A TypeScript project, made only when you ask for one, also installs its packages from npm.
+- **Google Fonts:** when a video uses a Google font, sends the font's name and downloads its files.
+- **Web addresses in a video:** if a video names an image, clip or sound by its web address, downloads it from there.
+- **The Motionscript app, if you use it:** a project goes to the app on your own computer. If the workspace open there is a cloud workspace, the app stores the project with Motionscript until you delete it (deleted items are purged after 30 days). A local workspace stays on your computer. See the [privacy policy](https://motionscript.dev/legal/privacy).
+
 ## With the Motionscript app
 
 The [Motionscript app](https://motionscript.dev) is a desktop editor, and it is optional. Claude can hand a finished project to it, and bring your edits back. To have Claude work live in the open app, connect the app's tools from its Settings → Agents.
