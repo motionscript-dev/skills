@@ -10,6 +10,8 @@ import {
   dominantColour,
   extractJson,
   hamming,
+  kitPartsUsed,
+  kitVerdict,
   parseArgs,
   pool,
   sceneApproach,
@@ -47,6 +49,37 @@ describe("documentStats", () => {
     assert.equal(s.commands, 3);
     assert.equal(s.duration, 3.5);
     assert.equal(s.types.car, 1);
+  });
+});
+
+describe("the Library kits a run used", () => {
+  const copy = (kit, source, given) => ({ config: { kit }, source, given });
+  test("counts a copy the document places, and whether its code was changed", () => {
+    const bridge = 'component3d({ key: "trussBridge" })';
+    const used = kitPartsUsed(
+      [
+        copy("architecture/trussBridge@1a6d2d6027990967", `${bridge}\r\n`, bridge),
+        copy("architecture/blockModel@0123456789abcdef", 'component3d({ key: "blockModel", atrium })', 'component3d({ key: "blockModel" })'),
+        copy("architecture/towerModel@0123456789abcdef", 'component3d({ key: "towerModel" })', null),
+        { config: {}, source: 'component2d({ key: "car" })', given: null },
+      ],
+      { trussBridge: 1, blockModel: 1, car: 2 },
+    );
+    assert.deepEqual(used, [
+      { id: "architecture/trussBridge", changed: false },
+      { id: "architecture/blockModel", changed: true },
+    ]);
+  });
+
+  test("weighs a wrong use as it does a missed one", () => {
+    const part = (id, changed = false) => ({ id, changed });
+    assert.equal(kitVerdict({ use: ["a/b"] }, [part("a/b")]), "right");
+    assert.equal(kitVerdict({ use: ["a/b"] }, []), "missed");
+    assert.equal(kitVerdict({ use: ["a/b"] }, [part("a/b"), part("a/c")]), "wrong");
+    assert.equal(kitVerdict({ change: ["a/b"], may: ["a/c"] }, [part("a/b", true), part("a/c")]), "right");
+    assert.equal(kitVerdict({ change: ["a/b"] }, [part("a/b")]), "unchanged");
+    assert.equal(kitVerdict({ avoid: true }, []), "right");
+    assert.equal(kitVerdict({ avoid: true }, [part("a/b")]), "wrong");
   });
 });
 

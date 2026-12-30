@@ -15,7 +15,7 @@ Skip it only for a change to an existing project; then read the project's `BRIEF
    - a composition habit: where the hero sits, how much of the frame is empty, whether text is set large and off-centre or small and anchored.
 
    **Name the two most obvious looks for this subject** and choose something else. A meditation app is not automatically pale blue and lavender; an energy explainer is not automatically dark with a glowing green.
-4. **The cast:** the 1–4 hero objects the piece is about (a heat pump, a gauge, a phone, a lighthouse, a map pin). For each, say whether a built-in or kit node already is that object (`nodes --json`: charts, maps, math, code, 3D shapes). If none is, and it moves or changes, it is a component (`components.md`).
+4. **The cast:** the 1–4 hero objects the piece is about (a heat pump, a gauge, a phone, a lighthouse, a map pin). For each, say whether a built-in type already is that object (`nodes --json`: charts, maps, math, code, 3D shapes) or a Library kit part does (`kits "<object>" "<object>" --json`, once for all of them). If none is, and it moves or changes, it is a component (`components.md`).
 5. **The shots:** one line per beat, with its seconds:
    - what the beat shows;
    - what moves, and how (snappy, weighty, floaty);

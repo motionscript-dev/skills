@@ -158,6 +158,32 @@ export function componentKeys(source) {
 }
 
 /**
+ * The Library kit parts a document uses, each `{ id, changed }`, from its components' folders: `{ config, source, given }`,
+ * `config` being `node.json`, `source` its `node.tsx` and `given` the part's source as the kit has it, when known.
+ */
+export function kitPartsUsed(components, types) {
+  return components.flatMap(({ config, source, given }) => {
+    const id = /^([a-z0-9-]+\/[A-Za-z0-9]+)@/.exec(config?.kit ?? "")?.[1];
+    if (!id || !componentKeys(source).some((key) => types[key])) return [];
+    const plain = (text) => text.replace(/\r\n/g, "\n").trim();
+    return [{ id, changed: given === null || given === undefined ? null : plain(source) !== plain(given) }];
+  });
+}
+
+/**
+ * How well a run judged the kits, against a prompt's `expect.kits`: `{ use: [ids] }` (any of them), `{ change: [ids] }`
+ * (one of them, its code changed) or `{ avoid: true }`. `right`, `missed` (a fitting part not used), `unchanged` (used
+ * where it had to be changed) or `wrong` (a part that doesn't belong).
+ */
+export function kitVerdict(expect, used) {
+  const wanted = expect.use ?? expect.change ?? [];
+  if (used.some(({ id }) => !wanted.includes(id) && !(expect.may ?? []).includes(id))) return "wrong";
+  const hit = used.find(({ id }) => wanted.includes(id));
+  if (wanted.length > 0 && !hit) return "missed";
+  return expect.change && hit.changed === false ? "unchanged" : "right";
+}
+
+/**
  * Frames for a contact sheet: one every `every` seconds plus the first and last frame of every track,
  * so a cut shows as two neighbouring cells. Returns sorted unique frame indices.
  */

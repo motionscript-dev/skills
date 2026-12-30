@@ -59,7 +59,7 @@ Variant names must differ between the merged batches.
 | `tmp/`, `home/` | Its own temp folder and `MOTIONSCRIPT_HOME`. Runs never share scratch files or style history, and no editor is registered. |
 | `transcript.jsonl`, `result.json` | The session, with turns, time, tokens and cost. |
 | `sheets/` | Contact sheets made by the harness: frames every 0.5 s or more, both sides of every cut. Stills use their finished PNGs. |
-| `metrics.json` | Node and primitive counts, how the scene is drawn (`scene`), components declared and used, `check` results, outputs, and a colour/layout fingerprint of a frame at 60 %. |
+| `metrics.json` | Node and primitive counts, how the scene is drawn (`scene`), components declared and used, Library kit parts used (`kits`), `check` results, outputs, and a colour/layout fingerprint of a frame at 60 %. |
 
 Each session:
 - runs `claude -p` with `--plugin-dir <variant>`, `--setting-sources project` (so your installed plugins and settings stay out) and `--strict-mcp-config` (no app tools);
@@ -73,6 +73,7 @@ Each session:
 - broad and specific requests;
 - `animated: false` marks a still.
 - `expect: { "approach": "3d" }` checks how the scene is drawn: `metrics.json` gets `scene` (`3d` on a 3D stage, `shader` when a flat node's shader fill fakes the picture, `mixed`, or `2d`) and `expected.met`, and the report marks a miss. `glasstank` uses it: a 3D subject must be built on a `canvas3d`, not painted as one shader.
+- `expect: { "kits": … }` checks how a run judged the Library kits: `{ "use": [ids] }` when a part fits, `{ "change": [ids] }` when its copy has to be changed, `{ "avoid": true }` when kits should be left alone, with `may` for parts that are fine beside them. `metrics.json` gets `kits.used` and `kits.verdict`: `right`, `missed`, `unchanged` or `wrong`, a wrong use being as much a failure as a missed one. `truss`, `cradle` and `leaning` have a part that fits, `library` one to change, and `ebike` and `rent` none (`rent` is a plain chart, about houses). The runs need a CLI with `kits` and somewhere to read them: until kits are hosted, set `MOTIONSCRIPT_KITS_URL` in a variant's `env` to the local Studio stack's (`packages/cli/README.md`, "Library kits"). What only the app can add (looks, brushes, grades) is not covered here.
 
 `rubric.md` is what the judge scores, 1–10 each: idea, composition, typography, colour, motion, objects, craft, plus an overall score and one fix.
 

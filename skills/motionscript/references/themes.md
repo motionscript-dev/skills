@@ -99,7 +99,7 @@ motionscript still --at first,mid,last --json
 
 ## A theme of your own
 
-When the person describes a style none of the six has, or wants a finished video's look again, write `themes/<id>.theme.json` in the project:
+When the person describes a style none of them has, or wants a finished video's look again, write `themes/<id>.theme.json` in the project:
 
 - `"extends": "<closest theme>"`, then only what differs: `colors`, `text`, `fonts`, `finishes`, `styles`, `motion`, `avoid`, `rules`, and a `guide` that says what makes it this look, how to compose and what not to do.
 - A finish is a WGSL function, `fn finish(f: Finish) -> vec4f`, kept in a file the theme names with `file`. It draws flat shapes and solids alike. It reads the colour, the light and where it is on the object; `custom-node/finishes.mdx` lists the fields and helpers.

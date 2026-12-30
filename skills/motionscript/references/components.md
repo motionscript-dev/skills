@@ -2,9 +2,31 @@
 
 A component is a node type the project writes itself, in TypeScript, in `components/<slug>/`. The CLI compiles it on every command, with nothing installed in the project. A document places it by its `key` like a built-in and animates it with the commands it publishes. It is how a piece gets objects that look designed and move as one thing, instead of piles of rects and paths moved one by one.
 
+## Look in the Library kits first
+
+Motionscript hosts finished components anyone may use and change: buildings, a bridge, a Newton's cradle and more, each with its own moves. Search before you write one, once, with everything the brief's cast needs:
+
+```bash
+motionscript kits "truss bridge" "river" --json
+```
+
+Each answer has its `line`, `look`, `goodFor`, `notFor`, `commands` and a `picture`: read the pictures of the ones you are considering. `notFor` is about the part as it comes: a missing detail is one to add to your copy. `appOnly` names looks, brushes and grades that only the app can add. Then decide per object:
+
+| What you found | Do |
+| --- | --- |
+| The object, and its look suits the piece or can be repainted to suit | `motionscript kits <kit>/<part> --json` for its props and commands, then `motionscript kits add <kit>/<part> --json` |
+| The object, but it lacks a move or a detail | Add it and change its code in `components/<slug>/`, as in the next sections |
+| Something else, a look that can't become this piece's, or a stand-in for the person's own product | Write your own |
+
+- **It is a copy.** It lands in `components/<slug>/`, works like any other component and is this project's to change. `kits add` leaves a copy that is already there alone, and `--force` replaces it, your changes included.
+- **Paint it for this piece.** Set its fills and strokes from the theme's colours; the kit's own are only its defaults.
+- **A 3D part goes in a `canvas3d`.** Its `camera` is props for that stage that show the part whole: start there, then frame your shot. Parts come in their own size, so in a stage you already have, scale the part (`scaleX`, `scaleY`, `scaleZ`) or move the camera.
+- **Files too:** a sound or a picture lands in `public/kits/<kit>/`, and `src` is the name to use in the document.
+- **Kits are a help, not a condition.** When they can't be reached, write the component.
+
 ## When to write one
 
-Write one, without being asked, for each hero object in `BRIEF.md` that no built-in or kit node already is, and for any object that:
+Write one, without being asked, for each hero object in `BRIEF.md` that no built-in type or Library kit part already is, and for any object that:
 
 - takes more than about six shapes to draw;
 - changes state over the piece (a level, an angle, a phase, a count, a part lighting up);
@@ -13,7 +35,7 @@ Write one, without being asked, for each hero object in `BRIEF.md` that no built
 
 Don't write one:
 
-- for text, layout, a chart, a map, a formula or code: the kits do those (`nodes --json`). Do write one for the object a chart or map points at: the product, the machine, the device, the character;
+- for text, layout, a chart, a map, a formula or code: built-in types do those (`nodes --json`). Do write one for the object a chart or map points at: the product, the machine, the device, the character;
 - for one-off decoration: a background shape, a divider, a single icon that never changes;
 - as a flat 2D component or a full-frame shader for something three-dimensional: a 3D object is a `component3d` on a `canvas3d`, with its look in materials (a shader material for water or glass is fine);
 - for a still or a poster whose objects never move: draw them with built-in shapes, or write a component only where it saves a lot of repetition (a row of identical houses, a forest of trees).

@@ -71,5 +71,59 @@
     "prompt": "Make a hyper-realistic 12-second video of an ocean inside a glass box, the camera slowly circling it.",
     "deliver": "Render the finished video into ./out.",
     "expect": { "approach": "3d" }
+  },
+  {
+    "id": "truss",
+    "kind": "video",
+    "breadth": "specific",
+    "animated": true,
+    "prompt": "Make a 20-second video showing how a truss bridge carries a load.",
+    "deliver": "Render the finished video into ./out.",
+    "expect": { "kits": { "use": ["architecture/trussBridge"] } }
+  },
+  {
+    "id": "cradle",
+    "kind": "video",
+    "breadth": "specific",
+    "animated": true,
+    "prompt": "Render a 6-second loop of a Newton's cradle.",
+    "deliver": "Render the finished video into ./out.",
+    "expect": { "kits": { "use": ["miniatures/newtonsCradle"] } }
+  },
+  {
+    "id": "library",
+    "kind": "video",
+    "breadth": "specific",
+    "animated": true,
+    "prompt": "Show our six-storey library going up floor by floor, with a glass atrium on the corner. About 12 seconds.",
+    "deliver": "Render the finished video into ./out.",
+    "expect": { "kits": { "change": ["architecture/blockModel"], "may": ["architecture/steelFrame", "architecture/sitePlot"] } }
+  },
+  {
+    "id": "ebike",
+    "kind": "video",
+    "breadth": "specific",
+    "animated": true,
+    "prompt": "Make a 12-second promo for our new e-bike, the Volt One: a step-through frame in matte sage green, a battery built into the down tube, a hub motor in the rear wheel, a flat handlebar with a small round display.",
+    "deliver": "Render the finished video into ./out.",
+    "expect": { "kits": { "avoid": true } }
+  },
+  {
+    "id": "leaning",
+    "kind": "video",
+    "breadth": "broad",
+    "animated": true,
+    "prompt": "Make a 20-second video explaining why old towers lean.",
+    "deliver": "Render the finished video into ./out.",
+    "expect": { "kits": { "use": ["miniatures/towerDiorama"] } }
+  },
+  {
+    "id": "rent",
+    "kind": "video",
+    "breadth": "specific",
+    "animated": true,
+    "prompt": "Make a 10-second animated chart of average house prices in our town: 2020 £212k, 2021 £231k, 2022 £256k, 2023 £249k, 2024 £261k.",
+    "deliver": "Render the finished video into ./out.",
+    "expect": { "kits": { "avoid": true } }
   }
 ]

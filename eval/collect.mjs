@@ -5,7 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { basename, dirname, join, relative as nativeRelative, resolve } from "node:path";
 
 const relative = (from, to) => nativeRelative(from, to).replace(/\\/g, "/");
-import { componentKeys, documentStats, findDocument, sceneApproach, fingerprint, isMain, listFiles, parseArgs, readJson, run, sheetFrames } from "./lib.mjs";
+import { componentKeys, documentStats, findDocument, sceneApproach, fingerprint, isMain, kitPartsUsed, kitVerdict, listFiles, parseArgs, readJson, run, sheetFrames } from "./lib.mjs";
 
 const FONTS = ["C:/Windows/Fonts/arialbd.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"];
 const PER_SHEET = 16;
@@ -59,6 +59,23 @@ export function tile(cells, outDir) {
   return sheets;
 }
 
+/** The components with a `node.json`, and for a kit's copy the source it was copied with, from the CLI's cache. */
+function kitCopies(docDir, home) {
+  return listFiles(join(docDir, "components"), (name) => name === "node.json").flatMap((file) => {
+    const entry = join(dirname(file), "node.tsx");
+    if (!existsSync(entry)) return [];
+    let config = null;
+    try {
+      config = readJson(file);
+    } catch {
+      // Not JSON: no record to read.
+    }
+    const [id, version] = String(config?.kit ?? "").split("@");
+    const [item] = version ? listFiles(join(home, "kits"), (name) => name === `${version}.json`).filter((f) => f.replace(/\\/g, "/").includes(`/items/${id}/`)) : [];
+    return [{ config, source: readFileSync(entry, "utf8"), given: item ? readJson(item).payload.source : null }];
+  });
+}
+
 /** Collects one run folder (see run.mjs for its layout) and writes `metrics.json` beside it. */
 export async function collect(runDir, { pluginDir, env = process.env, kind = "video", expect = null } = {}) {
   const project = join(runDir, "project");
@@ -94,6 +111,8 @@ export async function collect(runDir, { pluginDir, env = process.env, kind = "vi
     files: sources.map((f) => relative(docDir, f)),
     lines: sources.reduce((n, f) => n + readFileSync(f, "utf8").split("\n").length, 0),
   };
+  metrics.kits = { used: kitPartsUsed(kitCopies(docDir, env.MOTIONSCRIPT_HOME ?? join(runDir, "home")), metrics.stats.types) };
+  if (expect?.kits) metrics.kits.verdict = kitVerdict(expect.kits, metrics.kits.used);
   metrics.brief = existsSync(join(docDir, "BRIEF.md"));
   metrics.review = existsSync(join(docDir, "REVIEW.md"));
 

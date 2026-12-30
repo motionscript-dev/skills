@@ -50,6 +50,7 @@ export function summarise(rows, variants) {
       overallAnimated: mean(animated.map((r) => r.score?.overall)),
       overallStill: mean(stills.map((r) => r.score?.overall)),
       componentRate: animated.length ? animated.filter((r) => (r.metrics?.components?.used ?? []).length > 0).length / animated.length : null,
+      kits: { judged: mine.filter((r) => r.metrics?.kits?.verdict).length, ...Object.fromEntries(["right", "missed", "unchanged", "wrong"].map((v) => [v, mine.filter((r) => r.metrics?.kits?.verdict === v).length])) },
       primitives: mean(mine.map((r) => r.metrics?.stats?.primitives)),
       minutes: mean(mine.map((r) => (r.result?.seconds ?? r.result?.wallSeconds ?? 0) / 60)),
       tokensK: mean(mine.map((r) => (tokens(r) ?? NaN) / 1000)),
@@ -85,6 +86,7 @@ if (isMain(import.meta.url)) {
     ["Judge overall (animated)", (s) => fmt(s.overallAnimated)],
     ["Judge overall (stills)", (s) => fmt(s.overallStill)],
     ["Animated runs using components", (s) => (s.componentRate === null ? "–" : `${Math.round(s.componentRate * 100)}%`)],
+    ["Kit judgement right", (s) => (s.kits.judged === 0 ? "–" : `${s.kits.right} of ${s.kits.judged} (${s.kits.missed} missed, ${s.kits.unchanged} not adapted, ${s.kits.wrong} wrong)`)],
     ["Primitive shapes per document", (s) => fmt(s.primitives, 0)],
     ["Look collisions (pairs with ΔE < 15)", (s) => `${s.diversity.closePairs} of ${s.diversity.pairs}`],
     ["Mean colour distance between runs (ΔE)", (s) => fmt(s.diversity.meanDeltaE, 0)],
@@ -113,7 +115,7 @@ if (isMain(import.meta.url)) {
   <figcaption><b>seed ${r.seed}</b> ${s ? `<span class="score">${fmt(s.overall, 0)}/10</span>` : ""}</figcaption>
   ${sheet ? `<img src="${sheet}" alt="">` : `<div class="missing">${esc(r.metrics?.error ?? r.metrics?.sheetError ?? "no sheet")}</div>`}
   <p class="meta">${r.metrics?.stats ? `${r.metrics.stats.nodes} nodes · ${r.metrics.stats.primitives} primitives · ${fmt(r.metrics.stats.duration)} s` : ""}
-  · components: ${comps.length ? esc(comps.join(", ")) : "none"}${r.metrics?.scene ? ` · drawn: ${esc(r.metrics.scene.approach)}${r.metrics.expected ? (r.metrics.expected.met ? " ✓" : ` ✗ (wanted ${esc(r.metrics.expected.approach)})`) : ""}` : ""} · ${fmt((r.result?.seconds ?? 0) / 60)} min
+  · components: ${comps.length ? esc(comps.join(", ")) : "none"}${r.metrics?.scene ? ` · drawn: ${esc(r.metrics.scene.approach)}${r.metrics.expected ? (r.metrics.expected.met ? " ✓" : ` ✗ (wanted ${esc(r.metrics.expected.approach)})`) : ""}` : ""}${r.metrics?.kits?.used?.length || r.metrics?.kits?.verdict ? ` · kits: ${esc((r.metrics.kits.used ?? []).map((k) => `${k.id}${k.changed ? " (changed)" : ""}`).join(", ") || "none")}${r.metrics.kits.verdict ? ` (${esc(r.metrics.kits.verdict)})` : ""}` : ""} · ${fmt((r.result?.seconds ?? 0) / 60)} min
   ${video ? ` · <a href="${esc(`${r.dir}/${video}`.replace(/\\/g, "/"))}">video</a>` : ""}</p>
   ${s ? `<p class="meta">${["idea", "composition", "typography", "colour", "motion", "objects", "craft"].map((c) => `${c} ${s[c] ?? "–"}`).join(" · ")}</p><p class="fix">${esc(s.fix ?? "")}</p>` : ""}
 </figure>`;
