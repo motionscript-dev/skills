@@ -3,7 +3,7 @@
 One component that draws one `Solid`, in metres, its foot at y 0 and its front to +z. `motionscript init --component "Stool" --3d` writes such a component, with a stage and lights. All the words: `references/custom-node/graphics-3d/solids.mdx`.
 
 ```ts
-import { Graphics3D, Solid, component3d } from "@motionscript/sdk/v2";
+import { Graphics3D, Solid, component3d } from "@motionscript/sdk/v1";
 // const stool = … (further down)
 export default component3d({
   key: "stool",
