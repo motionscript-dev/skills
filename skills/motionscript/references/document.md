@@ -83,6 +83,7 @@ Nodes are flat rows, not a nested tree:
 - **`shadow`:** `{ "blur": 10, "color": "black/50" }`.
 - **`effects`:** a list such as `[{ "type": "blur", "radius": 6 }]`.
 - `opacity`, `rotation` (degrees) and `scale` on any node.
+- **`motionBlur`** in degrees on the scene (the root row, `""`), a group, any 2D or 3D node and a `canvas3d`: 180 smears as film does, 360 across all of a frame's movement, 0 keeps it sharp, and it goes to 720. The nearest one around a node counts, so set it once on the scene and `0` on text that has to stay readable. It animates like any number. `{ "amount": 300, "x": 1, "y": 0, "alignment": "behind" }` smears sideways only; `alignment` is `"behind"`, `"centered"` or `"ahead"`. It follows movement on screen, the camera's too, and costs one pass. For fast spins, moving shadows and reflections give the scene `samples: 16`, which draws each frame that many times. There is no motion blur effect and no `shutter`.
 - **`blend`** on a 2D node: `"pass-through"` (the default) or `"normal"`, `"multiply"`, `"screen"`, `"overlay"`, `"darken"`, `"lighten"`, `"color-dodge"`, `"color-burn"`, `"hard-light"`, `"soft-light"`, `"difference"`, `"exclusion"`, `"hue"`, `"saturation"`, `"color"`, `"luminosity"`. Any mode but `"pass-through"` flattens the node and its children first, so its `opacity` fades them as one. A fill layer takes its own `blend` from the same list. 3D meshes have a different `blend` (3D below).
 - A shape with no `fill` and no `stroke` draws nothing, and so does text with no `fill`.
 
