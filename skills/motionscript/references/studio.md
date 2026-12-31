@@ -53,7 +53,7 @@ Steps 2 to 5 of `themes.md` hold here too; the theme comes from the design inste
 
 - **Read it before you build:** `theme_get` gives the guide, every colour, text, style and finish by name with what it is for, and the plates.
 - **Read the nearest plate:** `theme_plate({ plateId })` returns a finished scene to learn from: how full the frame is, how parts sit together. Long outlines are cut short unless you pass `full: true`.
-- **Use the styles where they suit:** `"variant"` on plain shapes, charts and stages, and `"none"` on a subject that should look like itself (`themes.md`, "When to depart").
+- **Use the styles where they suit:** `"variant"` on plain shapes, charts and stages, and `null` on a subject that should look like itself (`themes.md`, "When to depart").
 - **"Save this look":** `theme_save({ dryRun: true })` returns the draft; read it, then save it with a `name` and the `sceneIds` to keep as plates. Pass `wear: true` only when the person wants this design to follow the new theme.
 
 ### The person's edits

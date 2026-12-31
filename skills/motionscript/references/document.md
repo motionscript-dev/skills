@@ -83,6 +83,7 @@ Nodes are flat rows, not a nested tree:
 - **`shadow`:** `{ "blur": 10, "color": "black/50" }`.
 - **`effects`:** a list such as `[{ "type": "blur", "radius": 6 }]`.
 - `opacity`, `rotation` (degrees) and `scale` on any node.
+- **`motionBlur`** in degrees on the scene (the root row, `""`), a group, any 2D or 3D node and a `canvas3d`: 180 smears as film does, 360 across all of a frame's movement, 0 keeps it sharp, and it goes to 720. The nearest one around a node counts, so set it once on the scene and `0` on text that has to stay readable. It animates like any number. `{ "amount": 300, "x": 1, "y": 0, "alignment": "behind" }` smears sideways only; `alignment` is `"behind"`, `"centered"` or `"ahead"`. It follows movement on screen, the camera's too, and costs one pass. For fast spins, moving shadows and reflections give the scene `samples: 16`, which draws each frame that many times. There is no motion blur effect and no `shutter`.
 - **`blend`** on a 2D node: `"pass-through"` (the default) or `"normal"`, `"multiply"`, `"screen"`, `"overlay"`, `"darken"`, `"lighten"`, `"color-dodge"`, `"color-burn"`, `"hard-light"`, `"soft-light"`, `"difference"`, `"exclusion"`, `"hue"`, `"saturation"`, `"color"`, `"luminosity"`. Any mode but `"pass-through"` flattens the node and its children first, so its `opacity` fades them as one. A fill layer takes its own `blend` from the same list. 3D meshes have a different `blend` (3D below).
 - A shape with no `fill` and no `stroke` draws nothing, and so does text with no `fill`.
 
@@ -149,17 +150,16 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
 
 **Graphs:**
 
-- A coordinate system (`axes2d`, `numberPlane`, `numberLine`, `polarPlane`) is the container. A `functionPlot` is its child.
-- `tangentLine`, `plotPoint` and `dropLines` that follow one curve go inside that plot.
+- A coordinate system (`axes2d`, `numberLine`, `polarPlane`) is the container. A `functionPlot` is its child.
+- A `tangentLine` or `plotPoint` that follows one curve goes inside that plot.
 - A `curveArea` or `riemannSum` goes in the coordinate system beside the plots, and names its plot's id in `on`.
 - Commands:
   - `rangeTo` pans and zooms the axes.
   - `morphTo` changes an equation.
-  - `transformTo` (a 2×2 matrix) and `warpTo` move a `numberPlane` and everything on it.
+  - `transformTo` (a 2×2 matrix) and `warpTo` move an `axes2d` and everything on it.
 - A point that travels along a curve is a variable driven by `variableTo`, with its fields bound to it.
 - Fields and paths:
   - `vectorField` and `streamLines` draw `(-y, x)`-style fields, and `flowTo` sets the stream lines flowing.
-  - `tracedPath` trails a point.
   - A `camera` with `follow` keeps a node in view.
 
 **Paints on kit nodes.** Each kit node takes only the paints it draws:
@@ -175,11 +175,11 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
 - **Inside `axes3d`, only a child's position is graph units.** Its own geometry stays in scene units on the scene's axes (scene x is graph y, scene y is graph z, scene z is graph x). A `line3d`'s `points`, a box's size and a mesh's vertices do not follow the ranges. To join graph points, use `vectorArrow3d` (`tail` and `head` are graph units) or a straight `curvePlot3d`: `"(x0 + (x1 - x0)t, y0 + (y1 - y0)t, z0 + (z1 - z0)t)"` over `"domain": [0, 1]`.
 - **`group3d`** holds 3D nodes so they move together: its `x`/`y`/`z`, `rotationX`/`rotationY`/`rotationZ` and `scaleX`/`scaleY`/`scaleZ` apply to everything inside, and `moveTo`, `rotateTo` (`"args": { "rotationY": 90 }`) and `scaleTo` on it animate the whole rig.
 - **Mesh surface props** (on `box3d`, `sphere3d` and the other mesh nodes): `fill`, `roughness`, `metalness`, `opacity`, `emission` with `emissionStrength`. There is no `color` prop: a mesh's colour is `fill`. Everything rarer goes in `material`:
-  - `"material": { "shading": "unlit" }` draws flat colour that ignores the lights, right for anything that reads as its own light or a flat graphic. `"toon"` shades in bands, as cel animation.
+  - `"material": { "lighting": { "type": "unlit" } }` draws flat colour that ignores the lights, right for anything that reads as its own light or a flat graphic. `{ "type": "toon" }` shades in two flat bands, as cel animation, or in those of its `ramp`, a picture from dark on the left to bright on the right. On the stage, `lighting` does it for every mesh that says none of its own.
   - `"flat": true` shows facets. `"faces"` is `"front"` (the default), `"back"` (the inside of a closed shape) or `"both"`. `"blend"` is `"normal"`, `"additive"` (glows add up), `"subtractive"`, `"multiply"` or `"none"`.
   - `maps`, `relief`, `coat`, `sheen`, `glass`, `brushed` and `film` make real surfaces (`references/3d/materials.md`).
 - Frame the scene with the viewport's `orbitTo`. 3D nodes use `moveTo` (x, y, z), `rotateTo` and `scaleTo`. A curve is drawn on with `progressTo`.
-- How a 3D scene looks is data on its viewport (`canvas3d`, `axes3d`): `lights`, `environment`, `indirect`, `ground`, `fog`, `exposure`, `tone`, `shadows` and `post`, and the camera's `lens`, `fStop` and `focus`. These animate with `lightTo`, `environmentTo`, `indirectTo`, `fogTo`, `exposureTo`, `postTo`, `lensTo` and `focusTo`; `lookTo` changes several at once. Whole rigs to start from: `references/3d/light.md`.
+- How a 3D scene looks is data on its viewport (`canvas3d`, `axes3d`): `lighting`, `lights`, `environment`, `indirect`, `ground`, `fog`, `exposure`, `tone`, `shadows` and `post`, and the camera's `lens`, `fStop` and `focus`. These animate with `lightTo`, `environmentTo`, `indirectTo`, `fogTo`, `exposureTo`, `postTo`, `lensTo` and `focusTo`; `lookTo` changes several at once. `tone`, `fog`, `environment` and `lighting` are objects with a `type` (`"tone": { "type": "agx" }`), and `null` is none; `shadows` is `true`, `false` or `{ "quality": "high" }`. Whole rigs to start from: `references/3d/light.md`.
 - 3D shapes that touch never share a face, or both flicker in stripes. Inset a box flush with another, and lift anything laid on a surface by the camera distance ÷ 2000.
 
 **Formulas and lines:**
@@ -189,12 +189,12 @@ Graphs, formulas, charts and 3D are built from parts, and each part has a fixed 
 
 **Charts:**
 
-- There are five chart types: `lineChart`, `barChart`, `pieChart`, `radarChart` and `radialChart`. Each takes:
+- There are four chart types: `lineChart`, `barChart`, `pieChart` and `radarChart`. Each takes:
   - `data`, a list of rows.
   - `categoryField` (or `xField`).
   - `series` or `valueField`.
 - The whole look is `style`: series fills, backgrounds, grid strokes, a text style per run of text, and `legend`.
-- Reveal a chart with `enter`. Point at part of it with `spotlightSeries`, `spotlightCategory`, `selectSlice` or `selectRing`, never by redrawing it.
+- Reveal a chart with `enter`. Point at part of it with `spotlightSeries`, `spotlightCategory`, or `selectSlice`, never by redrawing it.
 
 **Depth:** a `parallax` holds layers from back (first) to front (last). `scrollTo` slides them at speeds from `farSpeed` to `nearSpeed`.
 

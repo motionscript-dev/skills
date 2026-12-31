@@ -71,16 +71,16 @@ Marble, wax, skin, jade and leaves let light in: `material: { subsurface: { colo
 
 ```json worn
 "layers": [
-  { "where": "top", "strength": 0.4, "changes": [{ "slot": "color", "color": "#b8b0a3", "amount": 0.75 }, { "slot": "roughness" }] },
-  { "where": "creases", "changes": [{ "slot": "color", "color": "#3d342b", "amount": 0.8 }, { "slot": "roughness", "to": 0.95 }] },
-  { "where": "edges", "changes": [{ "slot": "color", "color": "#a3a29e" }, { "slot": "metal" }, { "slot": "roughness", "to": 0.35 }] }
+  { "mask": { "type": "top" }, "strength": 0.4, "changes": [{ "slot": "color", "color": "#b8b0a3", "amount": 0.75 }, { "slot": "roughness" }] },
+  { "mask": { "type": "creases" }, "changes": [{ "slot": "color", "color": "#3d342b", "amount": 0.8 }, { "slot": "roughness", "to": 0.95 }] },
+  { "mask": { "type": "edges" }, "changes": [{ "slot": "color", "color": "#a3a29e" }, { "slot": "metal" }, { "slot": "roughness", "to": 0.35 }] }
 ]
 ```
 
 Dust, grime, bare steel. Wood gets paler edges and no `metal`.
 
-- **Start with the defaults**; they fit the thing's size and its bevels, up to a twenty-fifth of its middle side. Set `width` for wider or rounder edges: a third to a half of the way from one fold to the next. `spread` is how much is worn: 0.25 a little, 0.7 all.
-- Dirt is mid brown, not black: corners are dark anyway. Damp from the ground up: `"where": "bottom"`.
+- **Start with the defaults**; they fit the thing's size and its bevels, up to a twenty-fifth of its middle side. Set the mask's `width` for wider or rounder edges: a third to a half of the way from one fold to the next. `spread` is how much is worn: 0.25 a little, 0.7 all.
+- Dirt is mid brown, not black: corners are dark anyway. Damp from the ground up: `"mask": { "type": "bottom" }`. Patchy: a list, `[{ "type": "bottom" }, { "type": "noise", "scale": 0.1 }]`.
 - New copies in `instances` go at the end, or the chips move to other copies. No wear on a body of over 100,000 triangles that changes form every frame: it is slow.
 - `Mat.wrapped` has no layers: its photos show the wear.
 
