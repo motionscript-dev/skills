@@ -2,6 +2,12 @@
 
 This plugin teaches Claude to make motion graphics and videos with [Motionscript](https://motionscript.dev): explainers, title cards, animated diagrams, charts, math and code animations, and vertical shorts. Ask Claude to "build this with motionscript". It writes the video as a JSON document, checks it, looks at stills, and renders an mp4, with no GUI.
 
+## Try it
+
+- "Make a 20-second explainer of the Pythagorean theorem with Motionscript, and render it to mp4."
+- "Turn this data into a 10-second animated bar chart with Motionscript: 2023, 12; 2024, 19; 2025, 31. Render it to mp4."
+- "Make a vertical 1080x1920 title card with Motionscript that says 'Lesson 3: Gravity', five seconds long, and show me a still first."
+
 ## What it runs
 
 The plugin is one skill, in Markdown. It has no scripts, hooks or MCP servers.
